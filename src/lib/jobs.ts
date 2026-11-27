@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { notifyTrackingChanged } from './tracking';
 
 export type DbJob = {
   id: string;
@@ -73,10 +74,14 @@ export async function updateJobStatus(
   jobId: string,
   status: DbJob['status']
 ): Promise<{ error: string | null }> {
-  const { error } = await supabase
-    .from('jobs')
-    .update({ status, updated_at: new Date().toISOString() })
-    .eq('id', jobId);
+  const now = new Date().toISOString();
+  // Accepting a job starts live tracking straight away: the provider's phone begins
+  // sharing GPS (LocationSharingBanner) and the customer can follow them on the map.
+  const update: Record<string, string> = { status, updated_at: now };
+  if (status === 'active') update.en_route_at = now;
+
+  const { error } = await supabase.from('jobs').update(update).eq('id', jobId);
+  if (!error && status === 'active') notifyTrackingChanged();
 
   return { error: error?.message ?? null };
 }

@@ -14,6 +14,7 @@ import {
   TopProvidersScreen,
 } from './screens/Consumer';
 import { BookJobScreen } from './screens/consumer/BookJobScreen';
+import { InsuranceScreen } from './screens/consumer/protect/ProtectScreen';
 import { NotificationsScreen } from './screens/NotificationsScreen';
 import { LocationSharingBanner } from './components/LocationSharingBanner';
 import {
@@ -74,6 +75,7 @@ const ScreenRouter: React.FC = () => {
     'consumer-bookings':  <ConsumerBookingsScreen />,
     'consumer-safety':    <ConsumerSafetyScreen />,
     'consumer-profile':   <ConsumerProfileScreen />,
+    'consumer-insurance': <InsuranceScreen />,
     'top-providers':      <TopProvidersScreen />,
     'notifications':      <NotificationsScreen />,
     // Provider

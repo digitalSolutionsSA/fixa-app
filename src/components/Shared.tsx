@@ -1,7 +1,8 @@
 import React from 'react';
-import { Home, Briefcase, DollarSign, User, MapPin, Shield, Bell, ChevronLeft, AlertTriangle, Star, BarChart2 } from 'lucide-react';
+import { Home, Briefcase, DollarSign, User, MapPin, Shield, Bell, ChevronLeft, AlertTriangle, Star, BarChart2, ShieldCheck } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import type { Screen } from '../types';
+import { DEMO_FACES } from '../lib/photos';
 
 export const FIXALogo: React.FC<{ size?: 'sm'|'md'|'lg' }> = ({ size = 'md' }) => {
   const fs = size === 'sm' ? 20 : size === 'md' ? 26 : 38;
@@ -20,11 +21,20 @@ export const RatingStars: React.FC<{ rating: number; size?: number }> = ({ ratin
   </span>
 );
 
-export const Avt: React.FC<{ initials: string; size?: number; bg?: string }> = ({ initials, size = 48, bg }) => (
-  <div className="avatar" style={{ width:size, height:size, fontSize:size*0.36, background: bg || undefined }}>
-    {initials}
-  </div>
-);
+/** Round avatar: a photo when there is one (demo providers get placeholder faces), otherwise initials. */
+export const Avt: React.FC<{ initials: string; size?: number; bg?: string; photo?: string | null }> = ({ initials, size = 48, bg, photo }) => {
+  const { isDemo } = useApp();
+  const [failed, setFailed] = React.useState(false);
+  const src = photo || (isDemo ? DEMO_FACES[initials] : undefined);
+  if (src && !failed) {
+    return <img src={src} alt="" onError={() => setFailed(true)} className="avatar" style={{ width:size, height:size, objectFit:'cover', boxShadow:'0 0 0 2px white, 0 2px 6px rgba(0,0,0,0.12)' }} />;
+  }
+  return (
+    <div className="avatar" style={{ width:size, height:size, fontSize:size*0.36, background: bg || undefined }}>
+      {initials}
+    </div>
+  );
+};
 
 export const NotifBell: React.FC<{ count?: number }> = ({ count }) => {
   const { navigate, unreadNotifCount } = useApp();
@@ -47,26 +57,30 @@ export const NotifBell: React.FC<{ count?: number }> = ({ count }) => {
 export const AppHeader: React.FC<{
   title?: string;
   back?: Screen;
+  onBack?: () => void;
   showLogo?: boolean;
   right?: React.ReactNode;
   sub?: React.ReactNode;
-}> = ({ title, back, showLogo, right, sub }) => {
+  gold?: boolean;
+}> = ({ title, back, onBack, showLogo, right, sub, gold }) => {
   const { navigate } = useApp();
+  const hasBack = !!back || !!onBack;
   return (
-    <div style={{ background:'var(--teal)', flexShrink:0, boxShadow:'0 2px 8px rgba(0,0,0,0.15)', zIndex:10, paddingTop:'env(safe-area-inset-top)' }}>
-      <div style={{ height:60, display:'flex', alignItems:'center', gap:12, padding:'0 20px' }}>
-        {back && (
-          <button className="back-btn" onClick={() => navigate(back)}>
-            <ChevronLeft size={20} color="white" />
-          </button>
+    <div style={{ background:'var(--brand-grad)', flexShrink:0, boxShadow:'0 2px 10px rgba(0,0,0,0.18)', zIndex:10, paddingTop:'env(safe-area-inset-top)' }}>
+      <div style={{ height:60, display:'grid', gridTemplateColumns:'44px 1fr 44px', alignItems:'center', gap:8, padding:'0 14px', maxWidth:760, margin:'0 auto' }}>
+        <div>
+          {hasBack && (
+            <button className="back-btn" aria-label="Back" onClick={() => (onBack ? onBack() : navigate(back!))} style={{ background:'transparent' }}>
+              <ChevronLeft size={26} color="white" />
+            </button>
+          )}
+        </div>
+        {showLogo ? <div style={{ justifySelf:'center' }}><FIXALogo /></div> : (
+          <h2 style={{ fontFamily:'var(--font-head)', fontWeight:800, fontSize:20, color: gold ? 'var(--gold)' : 'white', textAlign:'center', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{title}</h2>
         )}
-        {showLogo ? <FIXALogo /> : (
-          <h2 style={{ fontFamily:'var(--font-head)', fontWeight:900, fontSize:19, color:'white', flex:1 }}>{title}</h2>
-        )}
-        {right && <div style={{ marginLeft:'auto' }}>{right}</div>}
-        {!right && !showLogo && <NotifBell />}
+        <div style={{ justifySelf:'end' }}>{right !== undefined ? right : <NotifBell />}</div>
       </div>
-      {sub && <div style={{ padding:'0 20px 14px' }}>{sub}</div>}
+      {sub && <div style={{ padding:'0 20px 14px', maxWidth:760, margin:'0 auto' }}>{sub}</div>}
     </div>
   );
 };
@@ -91,8 +105,8 @@ export const ConsumerNav: React.FC = () => {
   const items: { label:string; icon:React.ReactNode; screen:Screen }[] = [
     { label:'Home',     icon:<Home size={22}/>,     screen:'consumer-home' },
     { label:'Bookings', icon:<Briefcase size={22}/>, screen:'consumer-bookings' },
+    { label:'Protect',  icon:<ShieldCheck size={22}/>, screen:'consumer-insurance' },
     { label:'Track',    icon:<MapPin size={22}/>,    screen:'job-in-progress' },
-    { label:'Safety',   icon:<Shield size={22}/>,    screen:'consumer-safety' },
     { label:'Profile',  icon:<User size={22}/>,      screen:'consumer-profile' },
   ];
   return (

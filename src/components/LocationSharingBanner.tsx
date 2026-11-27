@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Navigation, Loader2 } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import { useApp } from '../contexts/AppContext';
 import { supabase } from '../lib/supabase';
 import {
-  TRACKING_CHANGED_EVENT, startSharingLocation, stopSharingLocation, markArrived,
+  TRACKING_CHANGED_EVENT, startSharingLocation, stopSharingLocation, markArrived, openLocationSettings,
 } from '../lib/tracking';
 
 type EnRouteJob = { id: string; consumer_name: string; title: string };
@@ -34,7 +35,7 @@ export const LocationSharingBanner: React.FC = () => {
     const next = (data as EnRouteJob) ?? null;
     setJob(next);
     if (next) {
-      const { error: err } = await startSharingLocation(next.id, providerId);
+      const { error: err } = await startSharingLocation(next.id, providerId, (msg) => setError(msg || ''));
       setError(err || '');
     } else {
       setError('');
@@ -44,8 +45,18 @@ export const LocationSharingBanner: React.FC = () => {
 
   useEffect(() => {
     refresh();
+    // Phones pause GPS when the app is in the background; re-check (and restart the
+    // watch if needed) as soon as FIXA is back on screen.
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
     window.addEventListener(TRACKING_CHANGED_EVENT, refresh);
-    return () => window.removeEventListener(TRACKING_CHANGED_EVENT, refresh);
+    document.addEventListener('visibilitychange', onVisible);
+    // Picks up jobs accepted on another device, and recovers from GPS hiccups.
+    const poll = setInterval(refresh, 60000);
+    return () => {
+      window.removeEventListener(TRACKING_CHANGED_EVENT, refresh);
+      document.removeEventListener('visibilitychange', onVisible);
+      clearInterval(poll);
+    };
   }, [refresh]);
 
   useEffect(() => () => { stopSharingLocation(); }, []);
@@ -74,6 +85,12 @@ export const LocationSharingBanner: React.FC = () => {
             </>
           )}
         </div>
+        {error && Capacitor.isNativePlatform() && /Settings/.test(error) && (
+          <button onClick={() => openLocationSettings()}
+            style={{ flexShrink: 0, padding: '8px 12px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.6)', background: 'transparent', color: 'white', fontFamily: 'var(--font-head)', fontWeight: 800, fontSize: 12, cursor: 'pointer' }}>
+            Open Settings
+          </button>
+        )}
         <button onClick={arrived} disabled={arriving}
           style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6, padding: '8px 12px', borderRadius: 12, border: 'none', background: 'white', color: 'var(--teal)', fontFamily: 'var(--font-head)', fontWeight: 800, fontSize: 12, cursor: 'pointer' }}>
           {arriving ? <Loader2 size={14} style={{ animation: 'spin 0.8s linear infinite' }} /> : <Navigation size={14} />}

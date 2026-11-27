@@ -22,6 +22,7 @@ export type Screen =
   | 'consumer-bookings'
   | 'consumer-safety'
   | 'consumer-profile'
+  | 'consumer-insurance'
   | 'book-job'
   | 'notifications'
   // Provider

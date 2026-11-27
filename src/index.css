@@ -253,3 +253,35 @@ html, body {
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
   .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
 }
+
+/* ── FIXA Protect look (2026 redesign) ───────────────────────────────────── */
+:root {
+  /* original FIXA teal-green + yellow */
+  --brand-grad: linear-gradient(160deg, #2AA8AE 0%, #1B8A8F 50%, #156E73 100%);
+  --ink: #1A2B4A;
+  --gold: #F5B800;
+  --gold-dark: #D9A200;
+  --gold-light: #FFF8DB;
+}
+
+.btn-gold {
+  background: linear-gradient(180deg, #FFC61A 0%, #E0A600 100%);
+  color: white;
+  box-shadow: 0 4px 14px rgba(224, 166, 0, 0.35);
+  text-shadow: 0 1px 1px rgba(0,0,0,0.12);
+}
+.btn-gold:hover { filter: brightness(1.04); }
+.btn-gold:disabled, .btn-primary:disabled { opacity: 0.6; cursor: default; }
+.btn-ink { background: linear-gradient(135deg, #1B8A8F, #156E73); color: white; }
+.btn-pill { border-radius: 999px; }
+
+.p-card { background: white; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(26,43,74,0.07); overflow: hidden; }
+.p-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.p-row + .p-row { border-top: 1px solid var(--border); }
+.p-check { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink); padding: 7px 0; }
+
+.seg { display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+.seg button { flex: 1; padding: 12px 4px 10px; background: none; border: none; border-bottom: 3px solid transparent; font-family: var(--font-head); font-weight: 700; font-size: 14px; color: var(--text-secondary); cursor: pointer; }
+.seg button.active { color: var(--ink); border-bottom-color: var(--teal); font-weight: 900; }
+
+.full-page { position: fixed; inset: 0; z-index: 960; background: var(--bg); display: flex; flex-direction: column; animation: fadeIn .2s ease both; }

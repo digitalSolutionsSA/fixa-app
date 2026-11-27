@@ -1,6 +1,8 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, CapacitorHttp, registerPlugin } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
-import { supabase } from './supabase';
+import type { BackgroundGeolocationPlugin, Location as BgLocation, CallbackError } from '@capacitor-community/background-geolocation';
+import { supabase, supabaseUrl, supabaseAnonKey } from './supabase';
+import { ensureLocationPermission, LOCATION_DENIED_MESSAGE } from './location';
 
 // Live tracking of a provider on the way to a job (see supabase-live-tracking.sql).
 
@@ -65,13 +67,25 @@ export function openDirections(address: string) {
 }
 
 // ── Provider-side sharing (one job at a time) ────────────────────────────────
+//
+// iOS / Android: @capacitor-community/background-geolocation keeps GPS running while
+// the phone is locked or FIXA is in the background (Android shows a "sharing your
+// location" notification, iOS shows the blue location pill). Positions are uploaded
+// with native HTTP, because Android throttles WebView requests after ~5 min in the
+// background.
+// Web: the browser's own watchPosition (only works while the tab is open).
+
+const BackgroundGeolocation = registerPlugin<BackgroundGeolocationPlugin>('BackgroundGeolocation');
+const isNative = Capacitor.isNativePlatform();
 
 const MIN_INTERVAL_MS = 5000;   // push at most every 5s…
 const MIN_MOVE_M = 20;          // …unless moved at least 20m since the last push
 
 let watchId: string | null = null;
+let watchIsBackground = false;
 let sharingJobId: string | null = null;
 let lastPush: { t: number; lat: number; lng: number } | null = null;
+let pushing = false;
 
 function metersBetween(aLat: number, aLng: number, bLat: number, bLng: number) {
   const R = 6371000;
@@ -86,49 +100,136 @@ export function currentlySharingJobId() {
   return sharingJobId;
 }
 
-export async function startSharingLocation(jobId: string, providerId: string): Promise<{ error: string | null }> {
+const DENIED_ERROR = `${LOCATION_DENIED_MESSAGE} The customer can't follow you until you do.`;
+
+type Fix = { latitude: number; longitude: number; heading: number | null; accuracy: number | null };
+
+/** 'ok' | 'stop' (job no longer trackable / signed out) | 'retry' (network blip) */
+async function pushLocation(jobId: string, providerId: string, fix: Fix): Promise<'ok' | 'stop' | 'retry'> {
+  const row = {
+    job_id: jobId,
+    provider_id: providerId,
+    latitude: fix.latitude,
+    longitude: fix.longitude,
+    heading: fix.heading,
+    accuracy: fix.accuracy,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (!isNative) {
+    const { error } = await supabase.from('provider_locations').upsert(row);
+    if (!error) return 'ok';
+    return error.code === '42501' ? 'stop' : 'retry'; // 42501 = blocked by RLS
+  }
+
+  try {
+    const { data } = await supabase.auth.getSession(); // refreshes an expired token
+    const token = data.session?.access_token;
+    if (!token) return 'stop';
+    const res = await CapacitorHttp.post({
+      url: `${supabaseUrl}/rest/v1/provider_locations?on_conflict=job_id`,
+      headers: {
+        apikey: supabaseAnonKey,
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal',
+      },
+      data: row,
+    });
+    if (res.status >= 200 && res.status < 300) return 'ok';
+    // RLS rejects once the job is closed / arrived → stop sharing.
+    return res.status === 401 || res.status === 403 ? 'stop' : 'retry';
+  } catch {
+    return 'retry';
+  }
+}
+
+export async function startSharingLocation(
+  jobId: string,
+  providerId: string,
+  onError?: (message: string | null) => void,
+): Promise<{ error: string | null }> {
   if (sharingJobId === jobId && watchId) return { error: null };
   await stopSharingLocation();
 
-  const perm = await Geolocation.requestPermissions().catch(() => null);
-  if (!perm || perm.location === 'denied') {
-    return { error: 'Location permission is off. Turn it on in Settings so the customer can follow you.' };
-  }
+  const perm = await ensureLocationPermission();
+  if (perm === 'denied') return { error: DENIED_ERROR };
+  if (perm === 'unavailable') return { error: 'Turn on Location Services so the customer can follow you.' };
 
   sharingJobId = jobId;
   lastPush = null;
+
+  const handleFix = async (fix: Fix) => {
+    if (sharingJobId !== jobId) return;
+    onError?.(null);
+    const now = Date.now();
+    if (lastPush) {
+      const moved = metersBetween(lastPush.lat, lastPush.lng, fix.latitude, fix.longitude);
+      if (now - lastPush.t < MIN_INTERVAL_MS && moved < MIN_MOVE_M) return;
+    }
+    if (pushing) return;
+    pushing = true;
+    const result = await pushLocation(jobId, providerId, fix);
+    pushing = false;
+    if (result === 'ok') lastPush = { t: now, lat: fix.latitude, lng: fix.longitude };
+    if (result === 'stop' && sharingJobId === jobId) stopSharingLocation();
+  };
+
+  if (isNative) {
+    watchIsBackground = true;
+    watchId = await BackgroundGeolocation.addWatcher(
+      {
+        backgroundTitle: 'FIXA: sharing your live location',
+        backgroundMessage: 'Your customer can follow you until you tap "I\'ve arrived".',
+        requestPermissions: true,
+        stale: false,
+        distanceFilter: 10,
+      },
+      (loc?: BgLocation, err?: CallbackError) => {
+        if (sharingJobId !== jobId) return;
+        if (err) {
+          if (err.code === 'NOT_AUTHORIZED') onError?.(DENIED_ERROR);
+          else onError?.('Searching for GPS signal…');
+          return;
+        }
+        if (loc) handleFix({ latitude: loc.latitude, longitude: loc.longitude, heading: loc.bearing ?? null, accuracy: loc.accuracy ?? null });
+      },
+    );
+    return { error: null };
+  }
+
+  watchIsBackground = false;
   watchId = await Geolocation.watchPosition(
     { enableHighAccuracy: true, timeout: 20000, maximumAge: 3000 },
-    async (pos) => {
-      if (!pos || sharingJobId !== jobId) return;
-      const { latitude, longitude, heading, accuracy } = pos.coords;
-      const now = Date.now();
-      if (lastPush) {
-        const moved = metersBetween(lastPush.lat, lastPush.lng, latitude, longitude);
-        if (now - lastPush.t < MIN_INTERVAL_MS && moved < MIN_MOVE_M) return;
+    (pos, err) => {
+      if (sharingJobId !== jobId) return;
+      if (err || !pos) {
+        // code 1 = permission denied; 2/3 = no fix yet / timeout (keep watching)
+        const code = (err as { code?: number } | undefined)?.code;
+        if (code === 1) onError?.(DENIED_ERROR);
+        else if (err) onError?.('Searching for GPS signal…');
+        return;
       }
-      lastPush = { t: now, lat: latitude, lng: longitude };
-      const { error } = await supabase.from('provider_locations').upsert({
-        job_id: jobId,
-        provider_id: providerId,
-        latitude,
-        longitude,
-        heading: heading ?? null,
-        accuracy: accuracy ?? null,
-        updated_at: new Date().toISOString(),
-      });
-      // RLS rejects once the job is no longer "on the way" → stop quietly.
-      if (error) stopSharingLocation();
-    }
+      const { latitude, longitude, heading, accuracy } = pos.coords;
+      handleFix({ latitude, longitude, heading: heading ?? null, accuracy: accuracy ?? null });
+    },
   );
   return { error: null };
 }
 
+/** Opens FIXA's page in the phone's Settings (to switch location access on). */
+export async function openLocationSettings() {
+  if (isNative) await BackgroundGeolocation.openSettings().catch(() => {});
+}
+
 export async function stopSharingLocation() {
-  if (watchId) {
-    await Geolocation.clearWatch({ id: watchId }).catch(() => {});
-  }
+  const id = watchId;
+  const bg = watchIsBackground;
   watchId = null;
   sharingJobId = null;
   lastPush = null;
+  if (id) {
+    if (bg) await BackgroundGeolocation.removeWatcher({ id }).catch(() => {});
+    else await Geolocation.clearWatch({ id }).catch(() => {});
+  }
 }

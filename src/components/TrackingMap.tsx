@@ -4,7 +4,8 @@ import 'leaflet/dist/leaflet.css';
 import { ChevronLeft, Clock, MapPin, Car, CheckCircle, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { getJob, type DbJob } from '../lib/jobs';
-import { distanceKm, formatDistanceKm } from '../lib/location';
+import { Geolocation } from '@capacitor/geolocation';
+import { distanceKm, formatDistanceKm, ensureLocationPermission } from '../lib/location';
 import {
   getProviderLocation, subscribeToProviderLocation, estimateEtaMinutes, type ProviderLocation,
 } from '../lib/tracking';
@@ -67,6 +68,30 @@ export const TrackingMap: React.FC<{ job: DbJob; onClose: () => void; onJobUpdat
         if (data?.latitude != null && data?.longitude != null) setHome({ lat: data.latitude, lng: data.longitude });
       });
   }, [job.consumer_id]);
+
+  // Customer's own live position (blue dot). Also used as the destination when no
+  // location has been saved to their profile yet.
+  const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
+  useEffect(() => {
+    let id: string | null = null;
+    let cancelled = false;
+    ensureLocationPermission().then(async (perm) => {
+      if (cancelled || perm === 'denied' || perm === 'unavailable') return;
+      id = await Geolocation.watchPosition({ enableHighAccuracy: true, timeout: 20000, maximumAge: 10000 }, (pos) => {
+        if (pos) setMe({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      });
+      if (cancelled && id) Geolocation.clearWatch({ id });
+    });
+    return () => { cancelled = true; if (id) Geolocation.clearWatch({ id }); };
+  }, []);
+  useEffect(() => { if (me && !home) setHome(me); }, [me, home]);
+  const meMarker = useRef<L.CircleMarker | null>(null);
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !me) return;
+    if (!meMarker.current) meMarker.current = L.circleMarker([me.lat, me.lng], { radius: 8, color: 'white', weight: 3, fillColor: '#2563EB', fillOpacity: 1 }).addTo(m);
+    else meMarker.current.setLatLng([me.lat, me.lng]);
+  }, [me]);
 
   // Provider's live position
   useEffect(() => {

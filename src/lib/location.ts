@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { supabase } from './supabase';
 
@@ -27,13 +28,46 @@ async function reverseGeocode(latitude: number, longitude: number): Promise<stri
   }
 }
 
+export type LocationPermission = 'granted' | 'prompt' | 'denied' | 'unavailable';
+
+/**
+ * Makes sure we're allowed to use GPS.
+ * - iOS/Android: shows the native permission prompt if needed.
+ * - Web: the plugin's requestPermissions() isn't implemented (it always throws), so we
+ *   only check the browser's state — the browser prompts by itself on the first GPS read.
+ */
+export async function ensureLocationPermission(): Promise<LocationPermission> {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const current = await Geolocation.checkPermissions();
+      if (current.location === 'granted') return 'granted';
+      const perm = await Geolocation.requestPermissions();
+      return perm.location === 'granted' ? 'granted' : perm.location === 'denied' ? 'denied' : 'prompt';
+    } catch {
+      // Location services switched off on the device
+      return 'unavailable';
+    }
+  }
+  if (typeof navigator === 'undefined' || !navigator.geolocation) return 'unavailable';
+  try {
+    const st = await navigator.permissions?.query({ name: 'geolocation' as PermissionName });
+    if (st?.state === 'denied') return 'denied';
+    return st?.state === 'granted' ? 'granted' : 'prompt';
+  } catch {
+    return 'prompt'; // Permissions API missing (older Safari) — just try
+  }
+}
+
+export const LOCATION_DENIED_MESSAGE = Capacitor.isNativePlatform()
+  ? 'Location is off for FIXA. Turn it on in your phone Settings → FIXA → Location.'
+  : 'Location is blocked for this site. Allow it from the padlock icon in your browser\'s address bar.';
+
 // Requests permission (native prompt on iOS/Android, browser prompt on web) and
 // returns the device's current GPS position plus a human-readable area name.
 export async function getCurrentDeviceLocation(): Promise<DeviceLocation> {
-  const perm = await Geolocation.requestPermissions();
-  if (perm.location === 'denied') {
-    throw new LocationError('Location permission denied. Enable it in your device settings.');
-  }
+  const perm = await ensureLocationPermission();
+  if (perm === 'denied') throw new LocationError(LOCATION_DENIED_MESSAGE);
+  if (perm === 'unavailable') throw new LocationError('Location services are turned off on this device.');
 
   const position = await Geolocation.getCurrentPosition({
     enableHighAccuracy: true,

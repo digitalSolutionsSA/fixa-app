@@ -29,7 +29,13 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>FIXA lets you choose photos of the problem to send to your service provider.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>FIXA uses your location to match you with nearby providers and show accurate distances.</string>
+	<string>FIXA uses your location to match you with nearby providers, and to share a provider's live location with the customer while they are on the way to a job.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>While you're on the way to a job, FIXA keeps sharing your live location with the customer even if your phone is locked, until you tap "I've arrived".</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

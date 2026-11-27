@@ -93,7 +93,8 @@ export const ProviderJobSheet: React.FC<{
     const { error: err } = await updateJobStatus(job.id, status);
     setBusy('');
     if (err) { setError(err); return; }
-    onJobChanged({ ...job, status, updated_at: new Date().toISOString() });
+    const now = new Date().toISOString();
+    onJobChanged({ ...job, status, updated_at: now, ...(status === 'active' ? { en_route_at: now } : {}) });
     if (status === 'declined') onClose();
   };
 
@@ -187,14 +188,14 @@ export const ProviderJobSheet: React.FC<{
                 <>
                   <div style={{ fontFamily: 'var(--font-head)', fontWeight: 800, fontSize: 15 }}>Ready to head out?</div>
                   <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4, lineHeight: 1.4 }}>
-                    Tap <strong>I'm on my way</strong> and {(customer?.full_name || job.consumer_name || 'the customer').split(' ')[0]} can follow you live on a map until you arrive. Keep FIXA open while you drive.
+                    Tap <strong>Share live location</strong> so {(customer?.full_name || job.consumer_name || 'the customer').split(' ')[0]} can follow you on a map until you arrive.
                   </div>
                 </>
               ) : !job.arrived_at ? (
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                   <Car size={22} color="var(--teal)" />
                   <div style={{ fontSize: 13, color: 'var(--text-primary)', lineHeight: 1.4 }}>
-                    <strong>You're on the way.</strong> Your live location is being shared with the customer until you tap <strong>I've arrived</strong>.
+                    <strong>Live location is on.</strong> The customer can follow you on a map until you tap <strong>I've arrived</strong>. It keeps working with your phone locked.
                   </div>
                 </div>
               ) : (
@@ -209,7 +210,7 @@ export const ProviderJobSheet: React.FC<{
                 </button>
                 {!job.en_route_at && (
                   <button className="btn btn-accent btn-sm" disabled={!!busy} onClick={() => setTracking('enroute')} style={{ gap: 6 }}>
-                    {busy === 'enroute' ? <Loader2 size={15} style={{ animation: 'spin 0.8s linear infinite' }} /> : <Car size={15} />} I'm on my way
+                    {busy === 'enroute' ? <Loader2 size={15} style={{ animation: 'spin 0.8s linear infinite' }} /> : <Car size={15} />} Share live location
                   </button>
                 )}
                 {job.en_route_at && !job.arrived_at && (
