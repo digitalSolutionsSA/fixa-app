@@ -171,3 +171,53 @@ drop policy if exists "claim_photos_delete_own" on storage.objects;
 create policy "claim_photos_delete_own" on storage.objects
   for delete to authenticated
   using (bucket_id = 'claim-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- ── v2: customer feedback (Nov 2026) ──────────────────────────────────────────
+-- Vehicle type, VIN and photos on vehicles; chosen excess + roadside assistance on
+-- policies; claims are lodged without an amount (the assessor sets it afterwards).
+alter table public.insured_assets add column if not exists vehicle_type text
+  check (vehicle_type is null or vehicle_type in ('car', 'bakkie', 'motorcycle', 'caravan'));
+alter table public.insured_assets add column if not exists vin text;
+alter table public.insured_assets add column if not exists photos text[] not null default '{}';
+
+alter table public.insurance_policies add column if not exists roadside_assistance boolean not null default false;
+
+alter table public.insurance_claims alter column amount_claimed drop not null;
+-- Damage estimate from the assessor (staff / service role only).
+alter table public.insurance_claims add column if not exists assessed_amount numeric(12,2);
+
+drop policy if exists "claims_insert_own" on public.insurance_claims;
+create policy "claims_insert_own" on public.insurance_claims
+  for insert to authenticated
+  with check (
+    consumer_id = auth.uid()
+    and status = 'submitted'
+    and amount_approved is null
+    and assessed_amount is null
+    and exists (
+      select 1 from public.insurance_policies p
+      where p.id = insurance_claims.policy_id
+        and p.consumer_id = auth.uid()
+        and p.status = 'active'
+    )
+  );
+
+-- Vehicle photos bucket (private), "<consumer_id>/<uuid>.jpg".
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('asset-photos', 'asset-photos', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+
+drop policy if exists "asset_photos_insert_own" on storage.objects;
+create policy "asset_photos_insert_own" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'asset-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "asset_photos_select_own" on storage.objects;
+create policy "asset_photos_select_own" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'asset-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "asset_photos_delete_own" on storage.objects;
+create policy "asset_photos_delete_own" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'asset-photos' and (storage.foldername(name))[1] = auth.uid()::text);

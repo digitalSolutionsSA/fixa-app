@@ -23,8 +23,8 @@ const STATUS: Record<DbJob['status'], { label: string; bg: string; fg: string }>
   pending:   { label: 'New request', bg: 'var(--teal-light)',  fg: 'var(--teal)' },
   active:    { label: 'Accepted',    bg: 'var(--green-light)', fg: 'var(--green)' },
   completed: { label: 'Completed',   bg: 'var(--green-light)', fg: 'var(--green)' },
-  declined:  { label: 'Declined',    bg: '#F3F4F6',            fg: '#6B7280' },
-  cancelled: { label: 'Cancelled',   bg: '#F3F4F6',            fg: '#6B7280' },
+  declined:  { label: 'Declined',    bg: 'var(--bg)',            fg: 'var(--text-secondary)' },
+  cancelled: { label: 'Cancelled',   bg: 'var(--bg)',            fg: 'var(--text-secondary)' },
 };
 
 const Stars: React.FC<{ value: number; onChange?: (v: number) => void; size?: number }> = ({ value, onChange, size = 30 }) => (
@@ -130,7 +130,7 @@ export const ProviderJobSheet: React.FC<{
   return (
     <div
       onClick={onClose}
-      style={{ position: 'fixed', inset: 0, zIndex: 900, background: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', animation: 'fadeIn 0.2s ease both' }}
+      style={{ position: 'fixed', inset: 0, zIndex: 900, background: 'rgba(26,43,74, 0.55)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', animation: 'fadeIn 0.2s ease both' }}
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -223,11 +223,11 @@ export const ProviderJobSheet: React.FC<{
           )}
 
           {/* ── Customer ── */}
-          <div className="card" style={{ margin: 0, border: lowRated ? '1.5px solid #F59E0B' : undefined }}>
+          <div className="card" style={{ margin: 0, border: lowRated ? '1.5px solid var(--yellow)' : undefined }}>
             <div style={{ fontFamily: 'var(--font-head)', fontWeight: 800, fontSize: 13, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 10 }}>Customer</div>
 
             {lowRated && (
-              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', background: '#FFFBEB', border: '1px solid #FCD34D', color: '#92400E', borderRadius: 10, padding: '8px 10px', marginBottom: 12, fontSize: 12, lineHeight: 1.4 }}>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', background: 'var(--yellow-light)', border: '1px solid var(--yellow)', color: 'var(--yellow-text)', borderRadius: 10, padding: '8px 10px', marginBottom: 12, fontSize: 12, lineHeight: 1.4 }}>
                 <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
                 <span><strong>Low-rated customer.</strong> Other providers rated this customer {custRating!.toFixed(1)}★ on average. Read their reviews before accepting.</span>
               </div>
@@ -241,7 +241,7 @@ export const ProviderJobSheet: React.FC<{
                 <div style={{ fontFamily: 'var(--font-head)', fontWeight: 800, fontSize: 16, color: 'var(--text-primary)' }}>{name}</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3, flexWrap: 'wrap' }}>
                   {custRating != null ? (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 13, fontWeight: 700, color: lowRated ? '#B45309' : 'var(--text-primary)' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 13, fontWeight: 700, color: lowRated ? 'var(--yellow-text)' : 'var(--text-primary)' }}>
                       <Star size={13} fill="var(--yellow)" color="var(--yellow)" /> {custRating.toFixed(1)}
                       <span style={{ fontWeight: 500, color: 'var(--text-muted)' }}>({customer!.rating_count})</span>
                     </span>
@@ -335,7 +335,7 @@ export const ProviderJobSheet: React.FC<{
           )}
 
           {error && (
-            <div style={{ background: '#FFF0F0', border: '1px solid #FCA5A5', borderRadius: 'var(--radius-sm)', padding: '10px 12px', fontSize: 13, color: '#B91C1C' }}>{error}</div>
+            <div style={{ background: 'var(--red-light)', border: '1px solid rgba(229,62,62,0.35)', borderRadius: 'var(--radius-sm)', padding: '10px 12px', fontSize: 13, color: 'var(--red-dark)' }}>{error}</div>
           )}
         </div>
 

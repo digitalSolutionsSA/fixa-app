@@ -120,8 +120,8 @@ export function ConsumerHome() {
   // Each tile navigates to its OWN dedicated screen — no sessionStorage needed
   const cats = [
     { icon: <Wrench size={30} color="var(--teal)" />,        label: 'Plumber',       sub: 'Fast & reliable',    screen: 'plumber-screen' },
-    { icon: <Zap size={30} color="#F2B01E" fill="#F2B01E" />, label: 'Electrician', sub: 'Certified pros', screen: 'electrician-screen' },
-    { icon: <Car size={30} color="#1F8A70" />,           label: 'Mechanic',      sub: 'Mobile & trusted',   screen: 'mechanic-screen' },
+    { icon: <Zap size={30} color="var(--yellow)" fill="var(--yellow)" />, label: 'Electrician', sub: 'Certified pros', screen: 'electrician-screen' },
+    { icon: <Car size={30} color="var(--teal)" />,           label: 'Mechanic',      sub: 'Mobile & trusted',   screen: 'mechanic-screen' },
     { icon: <Waves size={28} color="var(--teal)" />,     label: 'Pool Services', sub: 'Clean & maintained', screen: 'pool-services-screen' },
     { icon: <Shield size={28} color="var(--ink)" />,     label: 'Security',      sub: 'Alarms & guarding',  screen: 'security-screen' },
     { icon: <Sun size={28} color="var(--gold-dark)" />,  label: 'Solar',         sub: 'Power & backup',     screen: 'solar-screen' },
@@ -191,8 +191,8 @@ export function ConsumerHome() {
 
           {/* Emergency */}
           <button onClick={() => navigate('consumer-safety')}
-            style={{ background: 'linear-gradient(180deg, #E5534B, #D63E37)', border: 'none', borderRadius: 16, padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, width: '100%', cursor: 'pointer', boxShadow: '0 4px 14px rgba(229,62,62,0.3)', color: 'white', fontFamily: 'var(--font-head)', fontWeight: 700, fontSize: 18 }}>
-            <MapPin size={22} fill="white" color="#D63E37" />
+            style={{ background: 'linear-gradient(180deg, var(--red-panic), var(--red-panic))', border: 'none', borderRadius: 16, padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, width: '100%', cursor: 'pointer', boxShadow: '0 4px 14px rgba(229,62,62,0.3)', color: 'white', fontFamily: 'var(--font-head)', fontWeight: 700, fontSize: 18 }}>
+            <MapPin size={22} fill="white" color="var(--red-panic)" />
             Emergency? Tap for help →
           </button>
 

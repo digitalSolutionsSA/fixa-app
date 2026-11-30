@@ -354,14 +354,14 @@ export const ConsumerProfileScreen: React.FC = () => {
         ))}
       </div>
 
-      <MenuRow icon={<User size={20} color="#f59e0b" />} label="Personal Information" onClick={() => setSection('personal')} />
-      <MenuRow icon={<Users size={20} color="#0f766e" />} label="Trusted Contact" onClick={() => setSection('trusted-contact')} />
-      <MenuRow icon={<CreditCard size={20} color="#eab308" />} label="Payment Methods" onClick={() => setSection('payment')} />
-      <MenuRow icon={<ClipboardList size={20} color="#6b7280" />} label="Booking History" onClick={() => navigate('consumer-bookings' as any)} />
-      <MenuRow icon={<Bell size={20} color="#f59e0b" />} label="Notifications" onClick={() => setSection('notifications')} />
-      <MenuRow icon={<Lock size={20} color="#ca8a04" />} label="Privacy & Data (POPIA)" onClick={() => setSection('privacy')} />
-      <MenuRow icon={<Scale size={20} color="#6b7280" />} label="Legal Disclaimers" onClick={() => setSection('legal')} />
-      <MenuRow icon={<HelpCircle size={20} color="#0f766e" />} label="Help & Support" onClick={() => setSection('support')} />
+      <MenuRow icon={<User size={20} color="var(--yellow)" />} label="Personal Information" onClick={() => setSection('personal')} />
+      <MenuRow icon={<Users size={20} color="var(--teal)" />} label="Trusted Contact" onClick={() => setSection('trusted-contact')} />
+      <MenuRow icon={<CreditCard size={20} color="var(--yellow)" />} label="Payment Methods" onClick={() => setSection('payment')} />
+      <MenuRow icon={<ClipboardList size={20} color="var(--text-secondary)" />} label="Booking History" onClick={() => navigate('consumer-bookings' as any)} />
+      <MenuRow icon={<Bell size={20} color="var(--yellow)" />} label="Notifications" onClick={() => setSection('notifications')} />
+      <MenuRow icon={<Lock size={20} color="var(--yellow-dark)" />} label="Privacy & Data (POPIA)" onClick={() => setSection('privacy')} />
+      <MenuRow icon={<Scale size={20} color="var(--text-secondary)" />} label="Legal Disclaimers" onClick={() => setSection('legal')} />
+      <MenuRow icon={<HelpCircle size={20} color="var(--teal)" />} label="Help & Support" onClick={() => setSection('support')} />
 
       <button
         className="btn btn-full"
@@ -695,7 +695,7 @@ export const ConsumerProfileScreen: React.FC = () => {
       <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
 
       {/* Header */}
-      <div style={{ background: 'var(--teal)', padding: 'calc(24px + env(safe-area-inset-top)) 20px 32px', flexShrink: 0 }}>
+      <div style={{ background: 'var(--brand-grad)', padding: 'calc(24px + env(safe-area-inset-top)) 20px 32px', flexShrink: 0 }}>
         <div style={{ display: 'flex', gap: 16, alignItems: 'center', maxWidth: 700, margin: '0 auto' }}>
           <Avt initials={initials} size={64} />
           <div>
@@ -719,8 +719,8 @@ export const ConsumerProfileScreen: React.FC = () => {
             <div
               className="card"
               style={{
-                background: saveMessage.startsWith('Error') ? 'rgba(239,68,68,0.08)' : 'rgba(20,184,166,0.08)',
-                border: saveMessage.startsWith('Error') ? '1px solid rgba(239,68,68,0.25)' : '1px solid rgba(20,184,166,0.25)',
+                background: saveMessage.startsWith('Error') ? 'rgba(229,62,62,0.08)' : 'rgba(27,138,143,0.08)',
+                border: saveMessage.startsWith('Error') ? '1px solid rgba(229,62,62,0.25)' : '1px solid rgba(27,138,143,0.25)',
                 display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', marginBottom: 4,
               }}
             >

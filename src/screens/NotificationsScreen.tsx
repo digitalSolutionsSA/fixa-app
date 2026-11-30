@@ -16,7 +16,7 @@ function timeAgo(iso: string) {
 
 function typeColor(type: DbNotification['type']) {
   if (type === 'success') return 'var(--green)';
-  if (type === 'warning') return '#D97706';
+  if (type === 'warning') return 'var(--yellow-dark)';
   if (type === 'error')   return 'var(--red-panic)';
   return 'var(--teal)';
 }

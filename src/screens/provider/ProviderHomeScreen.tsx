@@ -30,7 +30,7 @@ export const ProviderHomeScreen: React.FC = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
       {/* Header */}
-      <div style={{ background: 'var(--teal)', padding: 'calc(16px + env(safe-area-inset-top)) 20px 22px', flexShrink: 0 }}>
+      <div style={{ background: 'var(--brand-grad)', padding: 'calc(16px + env(safe-area-inset-top)) 20px 22px', flexShrink: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', maxWidth: 700, margin: '0 auto', width: '100%' }}>
           <div className="logo-wrap">
             <span className="logo-main">FI<span className="logo-x">X</span>A</span>
@@ -44,7 +44,7 @@ export const ProviderHomeScreen: React.FC = () => {
             Welcome, {resolvedName}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-            <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#4ADE80' }} />
+            <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--green-live)' }} />
             <span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14 }}>
               {statsLoaded && newJobs > 0
                 ? `You have ${newJobs} new job request${newJobs > 1 ? 's' : ''} waiting.`
@@ -130,7 +130,7 @@ export const ProviderHomeScreen: React.FC = () => {
 
           {/* Emergency */}
           <button
-            style={{ background: 'linear-gradient(135deg, #c0392b, var(--red-panic))', border: 'none', borderRadius: 'var(--radius-md)', padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 12, width: '100%', cursor: 'pointer', boxShadow: '0 4px 16px rgba(229,62,62,0.3)' }}
+            style={{ background: 'linear-gradient(135deg, var(--red-dark), var(--red-panic))', border: 'none', borderRadius: 'var(--radius-md)', padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 12, width: '100%', cursor: 'pointer', boxShadow: '0 4px 16px rgba(229,62,62,0.3)' }}
             onClick={() => navigate('provider-profile')}
           >
             <AlertTriangle size={22} color="white" />

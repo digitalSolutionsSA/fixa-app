@@ -76,12 +76,11 @@ export const ProviderDetailsSheet: React.FC<{
   const priceFrom = Number(profile?.price_from ?? p.priceFrom ?? 0);
   const available = profile?.available ?? p.available;
   const photos    = (profile?.work_photos || []).map(workPhotoUrl);
-  const firstName = name.split(' ')[0];
 
   return (
     <div
       onClick={onClose}
-      style={{ position: 'fixed', inset: 0, zIndex: 900, background: 'rgba(15, 23, 42, 0.55)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', animation: 'fadeIn 0.2s ease both' }}
+      style={{ position: 'fixed', inset: 0, zIndex: 900, background: 'rgba(26,43,74, 0.55)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', animation: 'fadeIn 0.2s ease both' }}
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -168,7 +167,7 @@ export const ProviderDetailsSheet: React.FC<{
 
               {/* About */}
               <div className="card" style={{ margin: 0 }}>
-                <div style={{ fontFamily: 'var(--font-head)', fontWeight: 800, fontSize: 14, marginBottom: 6 }}>About {firstName}</div>
+                <div style={{ fontFamily: 'var(--font-head)', fontWeight: 800, fontSize: 14, marginBottom: 6 }}>About {name}</div>
                 <div style={{ fontSize: 13, color: profile?.bio ? 'var(--text-secondary)' : 'var(--text-muted)', lineHeight: 1.5, whiteSpace: 'pre-line' }}>
                   {profile?.bio || 'This provider hasn\'t added a description yet.'}
                 </div>
@@ -199,7 +198,7 @@ export const ProviderDetailsSheet: React.FC<{
           {onBook ? (
             <>
               <button className="btn btn-primary btn-full btn-lg" disabled={!available} onClick={onBook} style={{ gap: 8 }}>
-                <Briefcase size={18} /> {available ? `Book ${firstName}` : 'Currently unavailable'}
+                <Briefcase size={18} /> {available ? 'Book now' : 'Currently unavailable'}
               </button>
               <button className="btn btn-secondary btn-full" onClick={onClose} style={{ gap: 8 }}>
                 <Search size={16} /> Keep looking

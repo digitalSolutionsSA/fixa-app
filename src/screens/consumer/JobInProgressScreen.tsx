@@ -217,7 +217,7 @@ export const JobInProgressScreen: React.FC = () => {
           {/* Panic button */}
           {!isDemo && activeJob && enRoute && !arrived && (
             <button onClick={() => setTrackingOpen(true)} className="btn btn-primary btn-full btn-lg animate-in" style={{ gap: 10 }}>
-              <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#34D399', boxShadow: '0 0 0 4px rgba(52,211,153,0.3)' }} />
+              <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--green-live)', boxShadow: '0 0 0 4px rgba(74,222,128,0.3)' }} />
               Track {providerName.split(' ')[0]} live on the map
             </button>
           )}

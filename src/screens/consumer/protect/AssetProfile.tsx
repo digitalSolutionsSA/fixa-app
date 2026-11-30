@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Home, ChevronRight, ShieldCheck, Wrench, Plus, Calendar, CheckCircle2, AlertCircle, Gauge } from 'lucide-react';
-import { getProduct, formatRand, CLAIM_STATUS_LABEL, PRODUCTS, type Claim, type Policy } from '../../../lib/insurance';
-import { vehicleReminders, type InsuredAsset, type MaintenanceItem, type RiskScore, type ServiceLog } from '../../../lib/assets';
+import { getProduct, formatRand, claimAmount, CLAIM_STATUS_LABEL, PRODUCTS, type Claim, type Policy } from '../../../lib/insurance';
+import { vehicleReminders, vehicleTypeInfo, type InsuredAsset, type MaintenanceItem, type RiskScore, type ServiceLog } from '../../../lib/assets';
 import { Avt } from '../../../components/Shared';
 import { Scene, Technician } from '../../../components/Scenes';
 import type { Screen } from '../../../types';
@@ -73,10 +73,11 @@ export const AssetProfilePage: React.FC<{
   onClose: () => void;
   onQuote: (productId: string) => void;
   onClaim: (policyId: string) => void;
+  onOpenPolicy: (p: Policy) => void;
   onOpenClaim: (c: Claim) => void;
   onAddLog: (l: NewLog) => Promise<string | null>;
   onNavigate: (s: Screen) => void;
-}> = ({ asset, maintenance, risk, policies, claims, onClose, onQuote, onClaim, onOpenClaim, onAddLog, onNavigate }) => {
+}> = ({ asset, maintenance, risk, policies, claims, onClose, onQuote, onClaim, onOpenPolicy, onOpenClaim, onAddLog, onNavigate }) => {
   const [tab, setTab] = useState<Tab>('overview');
   const [adding, setAdding] = useState(false);
   const isVehicle = asset.kind === 'vehicle';
@@ -90,25 +91,26 @@ export const AssetProfilePage: React.FC<{
 
   const insuranceCard = activePolicies.length ? (
     <div className="p-card">
-      <div style={{ background: 'linear-gradient(120deg, #0F4E52, #156E73 55%, #1B8A8F)', padding: '14px 16px', color: 'white', display: 'flex', alignItems: 'center', gap: 10 }}>
+      <div style={{ background: 'linear-gradient(120deg, var(--teal-deep), #156E73 55%, #1B8A8F)', padding: '14px 16px', color: 'white', display: 'flex', alignItems: 'center', gap: 10 }}>
         <ShieldCheck size={26} color="var(--gold)" />
         <div style={{ ...head, fontWeight: 900, fontSize: 17, letterSpacing: 1, flex: 1 }}>PUBLICON <span style={{ fontWeight: 600, fontSize: 11, letterSpacing: 3, color: 'var(--gold)' }}>INSURANCE</span></div>
       </div>
       {activePolicies.map((p) => (
-        <div key={p.id} className="p-row">
-          <CheckCircle2 size={20} color="white" fill="#1F8A70" />
+        <button key={p.id} className="p-row" onClick={() => onOpenPolicy(p)} style={{ width: '100%', background: 'none', border: 'none', borderBottom: '1px solid var(--border)', cursor: 'pointer', textAlign: 'left' }}>
+          <CheckCircle2 size={20} color="white" fill="var(--teal)" />
           <div style={{ flex: 1 }}>
             <div style={{ ...head, fontWeight: 800, fontSize: 15, color: 'var(--ink)' }}>{getProduct(p.product).name} Policy</div>
             <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>{p.policy_number} · renews {fmtDate(new Date(new Date(p.start_date).getTime() + 365 * 86400000).toISOString())}</div>
           </div>
           <div style={{ ...head, fontWeight: 900, fontSize: 17, color: 'var(--ink)' }}>{formatRand(p.monthly_premium)}<span style={{ fontSize: 12 }}>/m</span></div>
-        </div>
+          <ChevronRight size={16} color="var(--text-muted)" />
+        </button>
       ))}
       {risk.discountPct > 0 && (
         <div className="p-row" style={{ fontSize: 14, color: 'var(--ink)' }}>Lower premium thanks to regular FIXA servicing ({risk.discountPct}% off)</div>
       )}
       <div className="p-row">
-        <button className="btn btn-ink btn-pill btn-full" style={{ color: 'white' }} onClick={() => setTab('insurance')}>View Policy</button>
+        <button className="btn btn-ink btn-pill btn-full" style={{ color: 'white' }} onClick={() => onOpenPolicy(activePolicies[0])}>View Policy</button>
       </div>
     </div>
   ) : (
@@ -132,7 +134,8 @@ export const AssetProfilePage: React.FC<{
           <div className="p-card" style={{ padding: 16, marginTop: -30, position: 'relative', display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ ...head, fontWeight: 800, fontSize: 21, color: 'var(--ink)' }}>{asset.name}</div>
-              <div style={{ fontSize: 16, color: 'var(--text-secondary)' }}>{[asset.registration, asset.year].filter(Boolean).join(' · ')}</div>
+              <div style={{ fontSize: 16, color: 'var(--text-secondary)' }}>{[`${vehicleTypeInfo(asset.vehicle_type).emoji} ${vehicleTypeInfo(asset.vehicle_type).label}`, asset.registration, asset.year].filter(Boolean).join(' · ')}</div>
+              {asset.vin && <div style={{ fontSize: 12.5, color: 'var(--text-muted)', fontFamily: 'monospace', marginTop: 2 }}>VIN {asset.vin}</div>}
               {asset.odometer_km != null && (
                 <div style={{ fontSize: 15, color: 'var(--ink)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
                   <Gauge size={16} color="var(--gold-dark)" /> {asset.odometer_km.toLocaleString('en-ZA')} km
@@ -193,6 +196,19 @@ export const AssetProfilePage: React.FC<{
 
         {tab === 'insurance' && (
           <>
+            <div style={{ ...head, fontWeight: 800, fontSize: 18, color: 'var(--ink)', padding: '14px 16px 4px' }}>Policies</div>
+            {policies.length === 0 && <div className="p-row" style={{ fontSize: 14, color: 'var(--text-muted)' }}>Not insured yet.</div>}
+            {policies.map((p) => (
+              <button key={p.id} className="p-row" onClick={() => onOpenPolicy(p)} style={{ width: '100%', background: 'none', border: 'none', borderTop: '1px solid var(--border)', cursor: 'pointer', textAlign: 'left' }}>
+                <ShieldCheck size={20} color={p.status === 'active' ? 'var(--teal)' : 'var(--text-muted)'} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ ...head, fontWeight: 700, fontSize: 15, color: 'var(--ink)' }}>{getProduct(p.product).name} Policy</div>
+                  <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>{p.policy_number} · excess {formatRand(p.excess)}{p.roadside_assistance ? ' · roadside' : ''} · {p.status}</div>
+                </div>
+                <div style={{ ...head, fontWeight: 800, fontSize: 15, color: 'var(--ink)' }}>{formatRand(p.monthly_premium)}/m</div>
+                <ChevronRight size={16} color="var(--text-muted)" />
+              </button>
+            ))}
             <div style={{ ...head, fontWeight: 800, fontSize: 18, color: 'var(--ink)', padding: '14px 16px 4px' }}>Claims History</div>
             {claims.length === 0 && <div className="p-row" style={{ fontSize: 14, color: 'var(--text-muted)' }}>No claims. That keeps your score up.</div>}
             {claims.map((c) => (
@@ -202,7 +218,7 @@ export const AssetProfilePage: React.FC<{
                   <div style={{ ...head, fontWeight: 700, fontSize: 15, color: 'var(--ink)' }}>{fmtDate(c.incident_date)} · {c.incident_type}</div>
                   <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>{c.contractor_name ? `${c.contractor_name} · ` : ''}{CLAIM_STATUS_LABEL[c.status]}</div>
                 </div>
-                <div style={{ ...head, fontWeight: 800, fontSize: 15, color: 'var(--ink)' }}>{formatRand(c.amount_approved ?? c.amount_claimed)}</div>
+                <div style={{ ...head, fontWeight: 800, fontSize: claimAmount(c) != null ? 15 : 12, color: claimAmount(c) != null ? 'var(--ink)' : 'var(--text-muted)' }}>{claimAmount(c) != null ? formatRand(claimAmount(c)!) : 'Awaiting assessment'}</div>
                 <ChevronRight size={16} color="var(--text-muted)" />
               </button>
             ))}
@@ -228,7 +244,7 @@ export const AssetProfilePage: React.FC<{
         <div style={{ ...head, fontWeight: 800, fontSize: 15, color: 'var(--ink)', padding: '4px 0 6px' }}>What affects your FIXA Risk Score</div>
         {risk.factors.map((f) => (
           <div key={f.text} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: 'var(--ink)', padding: '5px 0' }}>
-            {f.positive ? <CheckCircle2 size={17} color="white" fill="#1F8A70" /> : <AlertCircle size={17} color="var(--gold-dark)" />} {f.text}
+            {f.positive ? <CheckCircle2 size={17} color="white" fill="var(--teal)" /> : <AlertCircle size={17} color="var(--gold-dark)" />} {f.text}
           </div>
         ))}
       </div>

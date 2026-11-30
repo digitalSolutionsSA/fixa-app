@@ -165,7 +165,7 @@ export const CategoryProviderScreen: React.FC<Props> = ({ trade, title, backScre
 
           {/* No location */}
           {noLocationSet && (
-            <div className="card" style={{ border: '1px solid #F5B800', background: '#FFF8E1', color: '#7A6000' }}>
+            <div className="card" style={{ border: '1px solid #F5B800', background: 'var(--yellow-light)', color: 'var(--yellow-text)' }}>
               <div style={{ fontFamily: 'var(--font-head)', fontWeight: 800, fontSize: 14, marginBottom: 4 }}>📍 No location set</div>
               <div style={{ fontSize: 13, lineHeight: 1.5 }}>Set your area in <strong>Profile → Personal Information</strong> to see providers near you.</div>
               <button className="btn btn-primary" style={{ marginTop: 12, fontSize: 13 }} onClick={() => navigate('consumer-profile' as any)}>Set My Location</button>

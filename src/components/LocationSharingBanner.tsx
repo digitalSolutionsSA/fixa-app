@@ -72,10 +72,10 @@ export const LocationSharingBanner: React.FC = () => {
 
   return (
     <div style={{ position: 'fixed', left: 12, right: 12, top: 'calc(env(safe-area-inset-top) + 66px)', zIndex: 800, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
-      <div style={{ pointerEvents: 'auto', maxWidth: 480, width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 8px 8px 14px', borderRadius: 16, background: error ? '#B45309' : 'var(--navy, #0f2a3a)', color: 'white', boxShadow: '0 6px 20px rgba(0,0,0,0.25)' }}>
+      <div style={{ pointerEvents: 'auto', maxWidth: 480, width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 8px 8px 14px', borderRadius: 16, background: error ? 'var(--yellow-text)' : 'var(--navy, var(--navy))', color: 'white', boxShadow: '0 6px 20px rgba(0,0,0,0.25)' }}>
         <span style={{ position: 'relative', width: 10, height: 10, flexShrink: 0 }}>
-          <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: '#34D399', animation: 'sharePulse 1.6s ease-out infinite' }} />
-          <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: '#34D399' }} />
+          <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'var(--green-live)', animation: 'sharePulse 1.6s ease-out infinite' }} />
+          <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'var(--green-live)' }} />
         </span>
         <div style={{ flex: 1, minWidth: 0, fontSize: 12, lineHeight: 1.3 }}>
           {error ? error : (

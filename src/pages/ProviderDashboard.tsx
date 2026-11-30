@@ -93,7 +93,7 @@ export function ProviderDashboard() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
-      <div style={{ background: 'var(--teal)', padding: 'calc(16px + env(safe-area-inset-top)) 20px 22px', flexShrink: 0 }}>
+      <div style={{ background: 'var(--brand-grad)', padding: 'calc(16px + env(safe-area-inset-top)) 20px 22px', flexShrink: 0 }}>
         <div
           style={{
             display: 'flex',
@@ -131,7 +131,7 @@ export function ProviderDashboard() {
                 width: 8,
                 height: 8,
                 borderRadius: '50%',
-                background: isDemo ? '#4ADE80' : '#F5C800',
+                background: isDemo ? 'var(--green-live)' : 'var(--yellow)',
               }}
             />
             <span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14 }}>
@@ -360,7 +360,7 @@ export function ProviderDashboard() {
 
           <button
             style={{
-              background: 'linear-gradient(135deg, #c0392b, var(--red-panic))',
+              background: 'linear-gradient(135deg, var(--red-dark), var(--red-panic))',
               border: 'none',
               borderRadius: 'var(--radius-md)',
               padding: '16px 20px',

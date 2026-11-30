@@ -179,7 +179,7 @@ export const FindProviderScreen: React.FC = () => {
           )}
 
           {noLocationSet && !isDemo && (
-            <div className="card" style={{ border: '1px solid #F5B800', background: '#FFF8E1', color: '#7A6000' }}>
+            <div className="card" style={{ border: '1px solid #F5B800', background: 'var(--yellow-light)', color: 'var(--yellow-text)' }}>
               <div style={{ fontFamily: 'var(--font-head)', fontWeight: 800, fontSize: 14, marginBottom: 4 }}>📍 No location set</div>
               <div style={{ fontSize: 13, lineHeight: 1.5 }}>Set your area in <strong>Profile → Personal Information</strong> to see providers near you.</div>
               <button className="btn btn-primary" style={{ marginTop: 12, fontSize: 13 }} onClick={() => navigate('consumer-profile' as any)}>Set My Location</button>
@@ -243,7 +243,7 @@ export const FindProviderScreen: React.FC = () => {
                   {p.verified && <span className="badge badge-green" style={{ fontSize: 10 }}>✓ Verified</span>}
                   {p.available
                     ? <span className="badge badge-teal" style={{ fontSize: 10, padding: '2px 7px' }}>● Available</span>
-                    : <span className="badge" style={{ fontSize: 10, padding: '2px 7px', background: 'rgba(148,163,184,0.12)', color: 'var(--text-muted)' }}>Busy</span>
+                    : <span className="badge" style={{ fontSize: 10, padding: '2px 7px', background: 'rgba(154,165,180,0.12)', color: 'var(--text-muted)' }}>Busy</span>
                   }
                 </div>
               </div>

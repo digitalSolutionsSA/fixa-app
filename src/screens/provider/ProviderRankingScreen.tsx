@@ -122,7 +122,7 @@ export const ProviderRankingScreen: React.FC = () => {
             ))}
           </div>
 
-          <div className="card" style={{ background:'var(--teal-light)', border:'1px solid rgba(0,168,150,0.2)' }}>
+          <div className="card" style={{ background:'var(--teal-light)', border:'1px solid rgba(27,138,143,0.2)' }}>
             <div style={{ fontFamily:'var(--font-head)', fontWeight:700, fontSize:13, color:'var(--teal)', marginBottom:6 }}>How to improve your score</div>
             {['Complete more jobs successfully','Collect 5-star reviews from every customer','Respond to requests within 10 minutes','Keep all payments in-app'].map((tip, i) => (
               <div key={i} style={{ display:'flex', gap:8, alignItems:'center', marginBottom:i<3?8:0 }}>

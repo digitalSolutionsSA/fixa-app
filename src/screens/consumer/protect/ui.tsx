@@ -1,5 +1,6 @@
-import React from 'react';
-import { ChevronLeft, CheckCircle2, ShieldCheck, Phone, ChevronRight, X } from 'lucide-react';
+import React, { useRef } from 'react';
+import { ChevronLeft, CheckCircle2, ShieldCheck, Phone, ChevronRight, X, Camera, Loader2 } from 'lucide-react';
+import { VEHICLE_TYPES, type VehicleType } from '../../../lib/assets';
 import { INSURER_NAME, ASSISTANCE_LINE, formatRand, quotePremium, type InsuranceProduct, type Policy } from '../../../lib/insurance';
 import { Scene } from '../../../components/Scenes';
 
@@ -41,7 +42,8 @@ export const Sheet: React.FC<{ title: string; onClose: () => void; children: Rea
         <div style={{ ...head, fontWeight: 900, fontSize: 18, color: 'var(--ink)' }}>{title}</div>
         <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}><X size={20} color="var(--text-muted)" /></button>
       </div>
-      <div style={{ overflowY: 'auto', padding: '16px 20px calc(28px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="sheet-body" style={{ overflowY: 'auto', padding: '16px 20px calc(28px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <style>{`.sheet-body > * { flex-shrink: 0; }`}</style>
         {children}
       </div>
     </div>
@@ -50,13 +52,66 @@ export const Sheet: React.FC<{ title: string; onClose: () => void; children: Rea
 
 export const CheckItem: React.FC<{ children: React.ReactNode; muted?: boolean }> = ({ children, muted }) => (
   <div className="p-check">
-    <CheckCircle2 size={22} color="white" fill={muted ? 'var(--gold)' : '#1F8A70'} style={{ flexShrink: 0 }} />
+    <CheckCircle2 size={22} color="white" fill={muted ? 'var(--gold)' : 'var(--teal)'} style={{ flexShrink: 0 }} />
     <span style={{ flex: 1 }}>{children}</span>
   </div>
 );
 
+/** Photo grid with an "Add photo" tile. Previews are local object URLs. */
+export const PhotoPicker: React.FC<{
+  photos: { path: string; preview: string }[];
+  max: number;
+  uploading: boolean;
+  onAdd: (files: FileList | null) => void;
+  onRemove?: (path: string) => void;
+  label?: string;
+}> = ({ photos, max, uploading, onAdd, onRemove, label = 'Add photo' }) => {
+  const fileRef = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+        {photos.map((p) => (
+          <div key={p.path} style={{ position: 'relative' }}>
+            <img src={p.preview} alt="" style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: 10, display: 'block' }} />
+            {onRemove && (
+              <button onClick={() => onRemove(p.path)} aria-label="Remove photo"
+                style={{ position: 'absolute', top: 4, right: 4, width: 24, height: 24, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                <X size={14} color="white" />
+              </button>
+            )}
+          </div>
+        ))}
+        {photos.length < max && (
+          <button onClick={() => fileRef.current?.click()} disabled={uploading}
+            style={{ aspectRatio: '1', borderRadius: 10, border: '2px dashed var(--border)', background: 'var(--bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, cursor: 'pointer', color: 'var(--text-muted)', fontSize: 12 }}>
+            {uploading ? <Loader2 size={22} color="var(--teal)" style={{ animation: 'spin 0.8s linear infinite' }} /> : <><Camera size={24} />{label}</>}
+          </button>
+        )}
+      </div>
+      <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { onAdd(e.target.files); e.target.value = ''; }} />
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+    </>
+  );
+};
+
+/** Car / bakkie / motorcycle / caravan picker. */
+export const VehicleTypePicker: React.FC<{ value: VehicleType; onChange: (v: VehicleType) => void }> = ({ value, onChange }) => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+    {VEHICLE_TYPES.map((t) => {
+      const sel = value === t.id;
+      return (
+        <button key={t.id} type="button" onClick={() => onChange(t.id)}
+          style={{ padding: '10px 4px', borderRadius: 12, border: `2px solid ${sel ? 'var(--teal)' : 'var(--border)'}`, background: sel ? 'var(--teal-light)' : 'white', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+          <span style={{ fontSize: 24 }}>{t.emoji}</span>
+          <span style={{ ...head, fontWeight: 800, fontSize: 12.5, color: sel ? 'var(--teal)' : 'var(--ink)' }}>{t.label}</span>
+        </button>
+      );
+    })}
+  </div>
+);
+
 export const ErrorText: React.FC<{ msg: string }> = ({ msg }) =>
-  msg ? <div style={{ color: '#B91C1C', fontSize: 13 }}>{msg}</div> : null;
+  msg ? <div style={{ color: 'var(--red-dark)', fontSize: 13 }}>{msg}</div> : null;
 
 /** Small insurer wordmark (shield + name) used on product cards. */
 export const InsurerMark: React.FC<{ light?: boolean }> = ({ light }) => (
@@ -67,7 +122,7 @@ export const InsurerMark: React.FC<{ light?: boolean }> = ({ light }) => (
 
 /** "Insured by PUBLICON Insurance" banner, with the 24h line when configured. */
 export const InsurerBanner: React.FC<{ onEmergency?: () => void }> = ({ onEmergency }) => (
-  <div style={{ background: 'linear-gradient(120deg, #0F4E52, #156E73 55%, #1B8A8F)', borderRadius: 18, padding: '16px 18px', color: 'white', display: 'flex', alignItems: 'center', gap: 14 }}>
+  <div style={{ background: 'linear-gradient(120deg, var(--teal-deep), #156E73 55%, #1B8A8F)', borderRadius: 18, padding: '16px 18px', color: 'white', display: 'flex', alignItems: 'center', gap: 14 }}>
     <div style={{ width: 46, height: 52, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <svg viewBox="0 0 40 46" width="40" height="46"><path d="M20 2 L37 8 V22 Q37 36 20 44 Q3 36 3 22 V8Z" fill="none" stroke="#F5B800" strokeWidth="3.5" /><circle cx="20" cy="22" r="5" fill="#F5B800" /></svg>
     </div>
@@ -91,7 +146,7 @@ export const InsurerBanner: React.FC<{ onEmergency?: () => void }> = ({ onEmerge
 export const ScoreShield: React.FC<{ score: number; size?: number }> = ({ score, size = 54 }) => (
   <div style={{ position: 'relative', width: size, height: size * 1.12 }}>
     <svg viewBox="0 0 40 45" width={size} height={size * 1.12} style={{ position: 'absolute', inset: 0 }}>
-      <path d="M20 1 L38 7 V21 Q38 36 20 44 Q2 36 2 21 V7Z" fill="#1F8A4C" stroke="white" strokeWidth="2.5" />
+      <path d="M20 1 L38 7 V21 Q38 36 20 44 Q2 36 2 21 V7Z" fill="var(--green)" stroke="white" strokeWidth="2.5" />
     </svg>
     <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...head, fontWeight: 900, fontSize: size * 0.4, color: 'white', paddingBottom: size * 0.08 }}>{score}</div>
   </div>
@@ -106,7 +161,7 @@ export const ScoreGauge: React.FC<{ score: number; label: string; color: string;
       <svg viewBox="0 0 120 70" width={size} height={size * 0.6} style={{ position: 'absolute', top: 6, left: 0 }}>
         <defs>
           <linearGradient id="gauge-g" x1="0" x2="1">
-            <stop offset="0" stopColor="#1F8A4C" /><stop offset="0.6" stopColor="#8BC34A" /><stop offset="1" stopColor="#F5B800" />
+            <stop offset="0" stopColor="var(--green)" /><stop offset="0.6" stopColor="var(--green)" /><stop offset="1" stopColor="#F5B800" />
           </linearGradient>
         </defs>
         <path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="#E4E9F0" strokeWidth="9" strokeLinecap="round" />
@@ -137,7 +192,7 @@ export const ScoreBar: React.FC<{ score: number; label: string; color: string }>
         <div style={{ fontSize: 14, color: 'var(--text-secondary)', marginTop: -6 }}>/ 100</div>
       </div>
     </div>
-    <div style={{ position: 'relative', height: 12, borderRadius: 6, marginTop: 14, background: 'linear-gradient(90deg, #E5534B, #F5B800 45%, #8BC34A 65%, #1F8A4C)' }}>
+    <div style={{ position: 'relative', height: 12, borderRadius: 6, marginTop: 14, background: 'linear-gradient(90deg, var(--red-panic), #F5B800 45%, var(--green) 65%, var(--green))' }}>
       <div style={{ position: 'absolute', top: -4, left: `calc(${score}% - 3px)`, width: 6, height: 20, borderRadius: 3, background: 'var(--ink)', border: '2px solid white' }} />
     </div>
     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>
@@ -152,7 +207,7 @@ export const ProductCard: React.FC<{ product: InsuranceProduct; onClick: () => v
   return (
     <button onClick={onClick} className="p-card animate-in" style={{ padding: 0, textAlign: 'left', cursor: 'pointer', width: '100%' }}>
       <Scene kind={product.scene} height={compact ? 96 : 128}>
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(0,0,0,0.05) 20%, rgba(8,48,51,0.88) 100%)' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(0,0,0,0.05) 20%, rgba(15,78,82,0.88) 100%)' }} />
         <div style={{ position: 'absolute', right: 16, top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'flex-end', textAlign: 'right', color: 'white', maxWidth: '58%', textShadow: '0 1px 4px rgba(0,0,0,0.35)' }}>
           <div style={{ ...head, fontWeight: 800, fontSize: compact ? 19 : 25, lineHeight: 1.1 }}>{product.name}{product.id === 'vehicle' || product.id === 'home_contents' ? <><br />Insurance</> : null}</div>
           {!compact && <div style={{ fontSize: 13, opacity: 0.9, marginTop: 8, lineHeight: 1.3 }}>{product.tagline}</div>}

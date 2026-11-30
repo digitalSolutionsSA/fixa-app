@@ -10,13 +10,20 @@
   --teal-dark: #156E73;
   --teal-light: #E8F5F5;
   --teal-mid: #2AA8AE;
+  --teal-deep: #0F4E52;
   --yellow: #F5B800;
   --yellow-dark: #D9A200;
+  --yellow-light: #FFF8DB;
+  --yellow-text: #8A6A00;   /* readable yellow-family text on light backgrounds (warnings) */
   --red-panic: #E53E3E;
+  --red-dark: #C53030;
   --red-light: #FFF5F5;
   --green: #27AE60;
+  --green-dark: #1E8449;
+  --green-live: #4ADE80;    /* "online / sharing live" dot on dark or teal backgrounds */
   --green-light: #F0FFF4;
   --navy: #1A2B4A;
+  --navy-light: #2C3E6B;
   --text-primary: #1A2B4A;
   --text-secondary: #5A6B82;
   --text-muted: #9AA5B4;
@@ -64,7 +71,7 @@ html, body {
 
 .app-header {
   height: calc(var(--header-h) + env(safe-area-inset-top));
-  background: var(--teal);
+  background: var(--brand-grad);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -166,9 +173,9 @@ html, body {
 .btn-secondary { background: white; color: var(--teal); border: 2px solid var(--teal); }
 .btn-secondary:hover { background: var(--teal-light); }
 .btn-accent { background: var(--green); color: white; }
-.btn-accent:hover { background: #219150; }
+.btn-accent:hover { background: var(--green-dark); }
 .btn-danger { background: var(--red-panic); color: white; }
-.btn-danger:hover { background: #c0392b; }
+.btn-danger:hover { background: var(--red-dark); }
 .btn-ghost { background: rgba(255,255,255,0.15); color: white; }
 .btn-ghost:hover { background: rgba(255,255,255,0.25); }
 .btn-full { width: 100%; }
@@ -178,7 +185,7 @@ html, body {
 .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; font-family: var(--font-head); white-space: nowrap; }
 .badge-green  { background: var(--green-light); color: var(--green); }
 .badge-teal   { background: var(--teal-light);  color: var(--teal); }
-.badge-yellow { background: #FFF8E1; color: #B8860B; }
+.badge-yellow { background: var(--yellow-light); color: var(--yellow-text); }
 .badge-gray   { background: var(--bg); color: var(--text-secondary); border: 1px solid var(--border); }
 .badge-red    { background: var(--red-light); color: var(--red-panic); }
 
@@ -207,7 +214,7 @@ html, body {
 .progress-bar { height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; }
 .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--teal-mid)); border-radius: 5px; transition: width 0.6s ease; }
 
-.map-bg { background: linear-gradient(135deg, #ddf0f5 0%, #c8e8f0 50%, #b8dcea 100%); position: relative; overflow: hidden; }
+.map-bg { background: linear-gradient(135deg, #EEF8F8 0%, var(--teal-light) 50%, #D3ECED 100%); position: relative; overflow: hidden; }
 .map-bg::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(27,138,143,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(27,138,143,0.07) 1px, transparent 1px); background-size: 36px 36px; }
 
 .earn-bars-row { display: flex; gap: 8px; align-items: flex-end; height: 110px; }
@@ -244,7 +251,7 @@ html, body {
 .tier-card { border-radius: var(--radius-md); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
 .tier-card.active-tier { background: linear-gradient(135deg, var(--teal), var(--teal-dark)); color: white; }
 .tier-card.free-tier { background: white; border: 2px solid var(--border); }
-.tier-card.pro-tier { background: linear-gradient(135deg, #1a2b4a, #2c3e6b); color: white; }
+.tier-card.pro-tier { background: linear-gradient(135deg, var(--navy), var(--navy-light)); color: white; }
 
 .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 48px 24px; text-align: center; color: var(--text-muted); }
 
@@ -256,23 +263,23 @@ html, body {
 
 /* ── FIXA Protect look (2026 redesign) ───────────────────────────────────── */
 :root {
-  /* original FIXA teal-green + yellow */
-  --brand-grad: linear-gradient(160deg, #2AA8AE 0%, #1B8A8F 50%, #156E73 100%);
-  --ink: #1A2B4A;
-  --gold: #F5B800;
-  --gold-dark: #D9A200;
-  --gold-light: #FFF8DB;
+  /* Redesign names, tied to the one FIXA palette above (don't add new colours here) */
+  --brand-grad: linear-gradient(160deg, var(--teal-mid) 0%, var(--teal) 50%, var(--teal-dark) 100%);
+  --ink: var(--navy);
+  --gold: var(--yellow);
+  --gold-dark: var(--yellow-dark);
+  --gold-light: var(--yellow-light);
 }
 
 .btn-gold {
-  background: linear-gradient(180deg, #FFC61A 0%, #E0A600 100%);
+  background: linear-gradient(180deg, var(--yellow) 0%, var(--yellow-dark) 100%);
   color: white;
   box-shadow: 0 4px 14px rgba(224, 166, 0, 0.35);
   text-shadow: 0 1px 1px rgba(0,0,0,0.12);
 }
 .btn-gold:hover { filter: brightness(1.04); }
 .btn-gold:disabled, .btn-primary:disabled { opacity: 0.6; cursor: default; }
-.btn-ink { background: linear-gradient(135deg, #1B8A8F, #156E73); color: white; }
+.btn-ink { background: linear-gradient(135deg, var(--teal), var(--teal-dark)); color: white; }
 .btn-pill { border-radius: 999px; }
 
 .p-card { background: white; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(26,43,74,0.07); overflow: hidden; }

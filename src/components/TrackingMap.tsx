@@ -14,14 +14,14 @@ const providerIcon = (initials: string) => L.divIcon({
   className: '',
   iconSize: [44, 44],
   iconAnchor: [22, 22],
-  html: `<div style="width:44px;height:44px;border-radius:50%;background:var(--teal,#1a8a8f);border:3px solid white;box-shadow:0 4px 12px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:white;font:800 14px var(--font-head,sans-serif)">${initials}</div>`,
+  html: `<div style="width:44px;height:44px;border-radius:50%;background:var(--teal,#1B8A8F);border:3px solid white;box-shadow:0 4px 12px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:white;font:800 14px var(--font-head,sans-serif)">${initials}</div>`,
 });
 
 const homeIcon = L.divIcon({
   className: '',
   iconSize: [34, 34],
   iconAnchor: [17, 17],
-  html: `<div style="width:34px;height:34px;border-radius:50%;background:#16a34a;border:3px solid white;box-shadow:0 4px 12px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg></div>`,
+  html: `<div style="width:34px;height:34px;border-radius:50%;background:#27AE60;border:3px solid white;box-shadow:0 4px 12px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg></div>`,
 });
 
 function initials(name: string) {
@@ -89,7 +89,7 @@ export const TrackingMap: React.FC<{ job: DbJob; onClose: () => void; onJobUpdat
   useEffect(() => {
     const m = map.current;
     if (!m || !me) return;
-    if (!meMarker.current) meMarker.current = L.circleMarker([me.lat, me.lng], { radius: 8, color: 'white', weight: 3, fillColor: '#2563EB', fillOpacity: 1 }).addTo(m);
+    if (!meMarker.current) meMarker.current = L.circleMarker([me.lat, me.lng], { radius: 8, color: 'white', weight: 3, fillColor: '#1A2B4A', fillOpacity: 1 }).addTo(m);
     else meMarker.current.setLatLng([me.lat, me.lng]);
   }, [me]);
 
@@ -127,7 +127,7 @@ export const TrackingMap: React.FC<{ job: DbJob; onClose: () => void; onJobUpdat
     }
     if (loc && home) {
       const pts: L.LatLngExpression[] = [[loc.latitude, loc.longitude], [home.lat, home.lng]];
-      if (!line.current) line.current = L.polyline(pts, { color: '#1a8a8f', weight: 4, dashArray: '8 8', opacity: 0.8 }).addTo(m);
+      if (!line.current) line.current = L.polyline(pts, { color: '#1B8A8F', weight: 4, dashArray: '8 8', opacity: 0.8 }).addTo(m);
       else line.current.setLatLngs(pts);
     } else if (line.current) {
       line.current.remove();
@@ -160,7 +160,7 @@ export const TrackingMap: React.FC<{ job: DbJob; onClose: () => void; onJobUpdat
         <Car size={22} color="var(--teal)" />
         <div style={{ flex: 1 }}>
           <strong>{first} is on the way</strong>
-          <div style={{ fontSize: 12, color: stale ? '#B45309' : 'var(--text-muted)' }}>
+          <div style={{ fontSize: 12, color: stale ? '#8A6A00' : 'var(--text-muted)' }}>
             {stale ? `Location last updated ${agoLabel(loc.updated_at)}` : `Updated ${agoLabel(loc.updated_at)}`}
           </div>
         </div>
@@ -175,7 +175,7 @@ export const TrackingMap: React.FC<{ job: DbJob; onClose: () => void; onJobUpdat
   }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 950, background: '#e5e7eb', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 950, background: '#E4E9F0', display: 'flex', flexDirection: 'column' }}>
       <div ref={mapEl} style={{ position: 'absolute', inset: 0 }} />
 
       <button onClick={onClose} aria-label="Back"
@@ -186,7 +186,7 @@ export const TrackingMap: React.FC<{ job: DbJob; onClose: () => void; onJobUpdat
       <div style={{ position: 'absolute', zIndex: 1000, left: 12, right: 12, bottom: 'calc(env(safe-area-inset-bottom) + 14px)', background: 'white', borderRadius: 18, padding: 16, boxShadow: '0 8px 28px rgba(0,0,0,0.22)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 15, color: 'var(--text-primary)' }}>{status}</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--border)', fontSize: 12, color: 'var(--text-secondary)' }}>
-          <MapPin size={13} color="#16a34a" style={{ flexShrink: 0 }} />
+          <MapPin size={13} color="#27AE60" style={{ flexShrink: 0 }} />
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{job.title} · {job.location}</span>
         </div>
         {eta != null && !job.arrived_at && (

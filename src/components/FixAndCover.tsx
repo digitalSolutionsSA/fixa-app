@@ -19,7 +19,7 @@ export const FixCoverHero: React.FC = () => {
     {
       key: 'cover', icon: <Umbrella size={22} color="var(--navy)" />, iconBg: 'var(--yellow)',
       title: 'Get it covered', text: 'Home, car & gadget insurance. Claim in-app.', cta: 'Get a quote',
-      bg: 'linear-gradient(135deg, var(--navy), #2c3e6b)', badge: `From ${formatRand(LOWEST_PREMIUM)}/m`,
+      bg: 'linear-gradient(135deg, var(--navy), var(--navy-light))', badge: `From ${formatRand(LOWEST_PREMIUM)}/m`,
       onClick: () => navigate('consumer-insurance'),
     },
   ];

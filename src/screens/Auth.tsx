@@ -266,7 +266,7 @@ export const AuthScreen: React.FC = () => {
     >
       <div
         style={{
-          background: 'var(--teal)',
+          background: 'var(--brand-grad)',
           padding: 'calc(20px + env(safe-area-inset-top)) 20px 28px',
           color: 'white',
         }}
@@ -383,7 +383,7 @@ export const AuthScreen: React.FC = () => {
                 height: 46,
                 borderRadius: 12,
                 border: tab === 'signin' ? '2px solid var(--teal)' : '1px solid var(--border)',
-                background: tab === 'signin' ? 'rgba(0, 128, 128, 0.08)' : 'white',
+                background: tab === 'signin' ? 'rgba(27,138,143, 0.08)' : 'white',
                 color: 'var(--text-primary)',
                 fontWeight: 700,
                 cursor: isSubmitting ? 'not-allowed' : 'pointer',
@@ -408,7 +408,7 @@ export const AuthScreen: React.FC = () => {
                 height: 46,
                 borderRadius: 12,
                 border: tab === 'signup' ? '2px solid var(--teal)' : '1px solid var(--border)',
-                background: tab === 'signup' ? 'rgba(0, 128, 128, 0.08)' : 'white',
+                background: tab === 'signup' ? 'rgba(27,138,143, 0.08)' : 'white',
                 color: 'var(--text-primary)',
                 fontWeight: 700,
                 cursor: isSubmitting ? 'not-allowed' : 'pointer',
@@ -438,8 +438,8 @@ export const AuthScreen: React.FC = () => {
                   marginBottom: 18,
                   padding: '12px 14px',
                   borderRadius: 12,
-                  background: 'rgba(0, 128, 128, 0.06)',
-                  border: '1px solid rgba(0, 128, 128, 0.14)',
+                  background: 'rgba(27,138,143, 0.06)',
+                  border: '1px solid rgba(27,138,143, 0.14)',
                   color: 'var(--text-primary)',
                   fontSize: 14,
                   lineHeight: 1.5,
@@ -556,8 +556,8 @@ export const AuthScreen: React.FC = () => {
                     marginBottom: 14,
                     padding: '10px 12px',
                     borderRadius: 10,
-                    background: 'rgba(220, 38, 38, 0.08)',
-                    color: '#b91c1c',
+                    background: 'rgba(229,62,62, 0.08)',
+                    color: 'var(--red-dark)',
                     fontSize: 13,
                     lineHeight: 1.5,
                   }}
@@ -572,8 +572,8 @@ export const AuthScreen: React.FC = () => {
                     marginBottom: 14,
                     padding: '10px 12px',
                     borderRadius: 10,
-                    background: 'rgba(15, 118, 110, 0.08)',
-                    color: '#0f766e',
+                    background: 'rgba(27,138,143, 0.08)',
+                    color: 'var(--teal)',
                     fontSize: 13,
                     lineHeight: 1.5,
                   }}
@@ -693,7 +693,7 @@ const secondaryButtonStyle: React.CSSProperties = {
   height: 44,
   borderRadius: 12,
   border: '1px solid var(--border)',
-  background: '#f8fafc',
+  background: 'var(--bg)',
   cursor: 'pointer',
   fontWeight: 700,
 };

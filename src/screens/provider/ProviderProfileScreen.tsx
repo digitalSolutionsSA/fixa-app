@@ -216,16 +216,16 @@ export const ProviderProfileScreen: React.FC = () => {
         </div>
       </div>
 
-      <ProfileMenuButton icon={<Pencil size={20} color="#f59e0b" />}     label="Edit Profile"            onClick={() => setSection('edit-profile')} />
-      <ProfileMenuButton icon={<FileText size={20} color="#64748b" />}   label="Verification Documents"  onClick={() => setSection('verification')} />
-      <ProfileMenuButton icon={<CreditCard size={20} color="#eab308" />} label="Subscription & Billing"  onClick={() => setSection('billing')} />
-      <ProfileMenuButton icon={<Star size={20} color="#0f766e" />}       label="Ranking & Performance"   onClick={() => navigate('provider-ranking')} />
-      <ProfileMenuButton icon={<DollarSign size={20} color="#16a34a" />} label="Earnings History"        onClick={() => navigate('provider-earnings')} />
-      <ProfileMenuButton icon={<Briefcase size={20} color="#6b7280" />}  label="Job History"             onClick={() => navigate('provider-jobs')} />
-      <ProfileMenuButton icon={<Bell size={20} color="#f59e0b" />}       label="Notifications"           onClick={() => setSection('notifications')} />
-      <ProfileMenuButton icon={<Lock size={20} color="#ca8a04" />}       label="Privacy & Data (POPIA)"  onClick={() => setSection('privacy')} />
-      <ProfileMenuButton icon={<Scale size={20} color="#6b7280" />}      label="Legal Disclaimers"       onClick={() => setSection('legal')} />
-      <ProfileMenuButton icon={<HelpCircle size={20} color="#0f766e" />} label="Help & Support"          onClick={() => setSection('support')} />
+      <ProfileMenuButton icon={<Pencil size={20} color="var(--yellow)" />}     label="Edit Profile"            onClick={() => setSection('edit-profile')} />
+      <ProfileMenuButton icon={<FileText size={20} color="var(--text-secondary)" />}   label="Verification Documents"  onClick={() => setSection('verification')} />
+      <ProfileMenuButton icon={<CreditCard size={20} color="var(--yellow)" />} label="Subscription & Billing"  onClick={() => setSection('billing')} />
+      <ProfileMenuButton icon={<Star size={20} color="var(--teal)" />}       label="Ranking & Performance"   onClick={() => navigate('provider-ranking')} />
+      <ProfileMenuButton icon={<DollarSign size={20} color="var(--green)" />} label="Earnings History"        onClick={() => navigate('provider-earnings')} />
+      <ProfileMenuButton icon={<Briefcase size={20} color="var(--text-secondary)" />}  label="Job History"             onClick={() => navigate('provider-jobs')} />
+      <ProfileMenuButton icon={<Bell size={20} color="var(--yellow)" />}       label="Notifications"           onClick={() => setSection('notifications')} />
+      <ProfileMenuButton icon={<Lock size={20} color="var(--yellow-dark)" />}       label="Privacy & Data (POPIA)"  onClick={() => setSection('privacy')} />
+      <ProfileMenuButton icon={<Scale size={20} color="var(--text-secondary)" />}      label="Legal Disclaimers"       onClick={() => setSection('legal')} />
+      <ProfileMenuButton icon={<HelpCircle size={20} color="var(--teal)" />} label="Help & Support"          onClick={() => setSection('support')} />
       <button
         className="btn btn-full"
         style={{ background: 'var(--red-light)', color: 'var(--red-panic)', fontFamily: 'var(--font-head)', fontWeight: 800, border: '2px solid var(--red-panic)', borderRadius: 'var(--radius-sm)', padding: '13px', fontSize: 14, cursor: 'pointer', marginTop: 8 }}
@@ -358,7 +358,7 @@ export const ProviderProfileScreen: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Shield size={18} color="var(--text-muted)" />
           <span style={{ fontFamily: 'var(--font-head)', fontWeight: 700, fontSize: 14 }}>Not verified yet</span>
-          <span className="badge" style={{ background: 'rgba(148,163,184,0.12)', color: 'var(--text-muted)' }}>New Provider</span>
+          <span className="badge" style={{ background: 'rgba(154,165,180,0.12)', color: 'var(--text-muted)' }}>New Provider</span>
         </div>
         <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 8, lineHeight: 1.5 }}>Upload your documents to start verification and improve trust on your profile.</div>
       </div>
@@ -372,7 +372,7 @@ export const ProviderProfileScreen: React.FC = () => {
                 <div style={{ fontFamily: 'var(--font-head)', fontWeight: 800, fontSize: 15 }}>{doc.name}</div>
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>{doc.note}</div>
               </div>
-              <span className="badge" style={{ background: approved ? 'rgba(34,197,94,0.12)' : pending ? 'rgba(245,158,11,0.12)' : 'rgba(148,163,184,0.12)', color: approved ? 'var(--green)' : pending ? '#b45309' : 'var(--text-muted)', fontSize: 11 }}>
+              <span className="badge" style={{ background: approved ? 'rgba(39,174,96,0.12)' : pending ? 'rgba(245,184,0,0.12)' : 'rgba(154,165,180,0.12)', color: approved ? 'var(--green)' : pending ? 'var(--yellow-text)' : 'var(--text-muted)', fontSize: 11 }}>
                 {doc.status}
               </span>
             </div>
@@ -538,7 +538,7 @@ export const ProviderProfileScreen: React.FC = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
       <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
-      <div style={{ background: 'var(--teal)', padding: 'calc(24px + env(safe-area-inset-top)) 20px 32px', flexShrink: 0 }}>
+      <div style={{ background: 'var(--brand-grad)', padding: 'calc(24px + env(safe-area-inset-top)) 20px 32px', flexShrink: 0 }}>
         <div style={{ display: 'flex', gap: 16, alignItems: 'center', maxWidth: 700, margin: '0 auto' }}>
           <Avt initials={getInitials(profile.fullName || resolvedName)} size={68} />
           <div>
@@ -554,7 +554,7 @@ export const ProviderProfileScreen: React.FC = () => {
       <div className="screen">
         <div className="screen-content">
           {saveMessage && (
-            <div className="card" style={{ background: saveMessage.startsWith('Error') ? 'rgba(239,68,68,0.08)' : 'rgba(20,184,166,0.08)', border: saveMessage.startsWith('Error') ? '1px solid rgba(239,68,68,0.25)' : '1px solid rgba(20,184,166,0.25)', display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px' }}>
+            <div className="card" style={{ background: saveMessage.startsWith('Error') ? 'rgba(229,62,62,0.08)' : 'rgba(27,138,143,0.08)', border: saveMessage.startsWith('Error') ? '1px solid rgba(229,62,62,0.25)' : '1px solid rgba(27,138,143,0.25)', display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px' }}>
               <CheckCircle size={18} color={saveMessage.startsWith('Error') ? 'var(--red-panic)' : 'var(--teal)'} />
               <span style={{ fontSize: 13, color: 'var(--text-primary)', fontWeight: 600 }}>{saveMessage}</span>
             </div>

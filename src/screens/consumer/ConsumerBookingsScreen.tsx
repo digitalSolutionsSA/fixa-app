@@ -118,7 +118,7 @@ const ReviewModal: React.FC<{
           onChange={(e) => setComment(e.target.value)}
         />
 
-        {err && <div style={{ color: '#B91C1C', fontSize: 13, marginTop: 8 }}>{err}</div>}
+        {err && <div style={{ color: 'var(--red-dark)', fontSize: 13, marginTop: 8 }}>{err}</div>}
 
         <button className="btn btn-primary btn-full" style={{ marginTop: 16 }} onClick={handleSubmit} disabled={submitting}>
           {submitting ? 'Submitting…' : 'Submit Review'}

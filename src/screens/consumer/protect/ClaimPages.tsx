@@ -48,7 +48,7 @@ const initials = (n: string) => n.trim().split(' ').map((w) => w[0] || '').join(
 
 export type ClaimInput = {
   policy_id: string; incident_type: string; incident_date: string; description: string;
-  amount_claimed: number; photos: string[]; contractor_id: string | null; contractor_name: string | null;
+  photos: string[]; contractor_id: string | null; contractor_name: string | null;
 };
 
 // ── Submit Claim ──────────────────────────────────────────────────────────────
@@ -69,7 +69,6 @@ export const SubmitClaimPage: React.FC<{
   const [incident, setIncident] = useState('');
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [desc, setDesc] = useState('');
-  const [amount, setAmount] = useState('');
   const [photos, setPhotos] = useState<{ path: string; preview: string }[]>([]);
   const [uploading, setUploading] = useState(false);
   const [contractors, setContractors] = useState<Contractor[]>([]);
@@ -119,12 +118,9 @@ export const SubmitClaimPage: React.FC<{
     if (!incident) return setErr('What happened?');
     if (!date || date > new Date().toISOString().slice(0, 10)) return setErr('Enter a valid incident date.');
     if (desc.trim().length < 10) return setErr('Describe what happened (a sentence or two).');
-    const amt = Number(amount);
-    if (!amt || amt <= 0) return setErr('Enter the estimated damage.');
-    if (amt > policy.sum_insured) return setErr(`That's more than your cover of ${formatRand(policy.sum_insured)}.`);
     setBusy(true);
     const e = await onSubmit({
-      policy_id: policy.id, incident_type: incident, incident_date: date, description: desc.trim(), amount_claimed: amt,
+      policy_id: policy.id, incident_type: incident, incident_date: date, description: desc.trim(),
       photos: photos.map((p) => p.path).filter((p) => !p.startsWith('demo/')),
       contractor_id: contractor?.id ?? null, contractor_name: contractor?.name ?? null,
     });
@@ -143,7 +139,7 @@ export const SubmitClaimPage: React.FC<{
           </div>
           <div style={{ ...head, fontWeight: 900, fontSize: 21, color: 'var(--ink)' }}>We've got your claim</div>
           <div style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-            An assessor will review it, usually within 48 hours.
+            An assessor will review it, usually within 48 hours, and send you the damage estimate.
             {contractor ? <> Once approved, <b>{contractor.name}</b> will be booked for the repair.</> : null}
           </div>
           <Technician size={90} />
@@ -249,19 +245,12 @@ export const SubmitClaimPage: React.FC<{
         })}
       </div>
 
-      {/* Estimate + submit */}
+      {/* Submit: the assessor works out the damage, not the customer */}
       <div className="p-card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: 17, color: 'var(--ink)', flex: 1 }}>Estimated damage:</span>
-          <span style={{ ...head, fontWeight: 900, fontSize: 22, color: 'var(--ink)' }}>R</span>
-          <input className="input" type="number" inputMode="numeric" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="9 500"
-            style={{ width: 130, ...head, fontWeight: 900, fontSize: 20 }} />
+        <div style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+          You don't need to know what the damage costs. Once you submit, an assessor reviews your claim and sends you an estimated damage report.
+          {policy ? <> Your excess on this policy is <b style={{ color: 'var(--ink)' }}>{formatRand(policy.excess)}</b>.</> : null}
         </div>
-        {policy && Number(amount) > 0 && (
-          <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-            Estimated payout after your {formatRand(policy.excess)} excess: <b style={{ color: 'var(--green)' }}>{formatRand(Math.max(0, Number(amount) - policy.excess))}</b>
-          </div>
-        )}
         <ErrorText msg={err} />
         <button className="btn btn-gold btn-pill btn-full btn-lg" style={{ fontSize: 19 }} onClick={submit} disabled={busy || uploading}>
           {busy ? 'Submitting…' : 'Submit Claim'}
@@ -351,7 +340,8 @@ export const ClaimDetailPage: React.FC<{
         {[
           ['Lodged', fmtDate(claim.created_at)],
           ['Incident date', fmtDate(claim.incident_date)],
-          ['Amount claimed', formatRand(claim.amount_claimed)],
+          ['Estimated damage', claim.assessed_amount != null ? formatRand(claim.assessed_amount) : claim.amount_claimed != null ? formatRand(claim.amount_claimed) : 'Awaiting assessment'],
+          ...(policy ? [['Your excess', formatRand(policy.excess)]] : []),
           ...(claim.amount_approved != null ? [['Approved payout', formatRand(claim.amount_approved)]] : []),
         ].map(([k, v]) => (
           <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', fontSize: 15, borderBottom: '1px solid var(--border)' }}>

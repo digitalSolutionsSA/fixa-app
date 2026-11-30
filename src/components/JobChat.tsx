@@ -81,7 +81,7 @@ export const JobChat: React.FC<{
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 950, background: 'var(--bg, #f5f7fa)', display: 'flex', flexDirection: 'column', animation: 'fadeIn 0.15s ease both' }}>
       {/* Header */}
-      <div style={{ background: 'var(--teal)', paddingTop: 'env(safe-area-inset-top)', flexShrink: 0, boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }}>
+      <div style={{ background: 'var(--brand-grad)', paddingTop: 'env(safe-area-inset-top)', flexShrink: 0, boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }}>
         <div style={{ height: 64, display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px' }}>
           <button className="back-btn" onClick={onClose} aria-label="Back">
             <ChevronLeft size={20} color="white" />
@@ -143,7 +143,7 @@ export const JobChat: React.FC<{
 
       {/* Composer / closed notice */}
       <div style={{ flexShrink: 0, background: 'var(--card, white)', borderTop: '1px solid var(--border)', padding: '10px 12px calc(env(safe-area-inset-bottom) + 10px)' }}>
-        {error && <div style={{ fontSize: 12, color: '#B91C1C', marginBottom: 8 }}>{error}</div>}
+        {error && <div style={{ fontSize: 12, color: 'var(--red-dark)', marginBottom: 8 }}>{error}</div>}
         {open ? (
           <form onSubmit={send} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <input

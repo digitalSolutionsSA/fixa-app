@@ -1,11 +1,29 @@
 import { supabase } from './supabase';
 import { getConsumerJobs, type DbJob } from './jobs';
+import { compressImage } from './jobPhotos';
 import type { Claim, Policy } from './insurance';
 
 // Insured "assets": the customer's property and vehicles, with their service history.
 // Service history = completed FIXA jobs (automatic) + records the customer adds.
 
 export type AssetKind = 'property' | 'vehicle';
+export type VehicleType = 'car' | 'bakkie' | 'motorcycle' | 'caravan';
+
+export const VEHICLE_TYPES: { id: VehicleType; label: string; emoji: string }[] = [
+  { id: 'car', label: 'Car', emoji: '🚗' },
+  { id: 'bakkie', label: 'Bakkie', emoji: '🛻' },
+  { id: 'motorcycle', label: 'Motorcycle', emoji: '🏍️' },
+  { id: 'caravan', label: 'Caravan', emoji: '🚐' },
+];
+export const vehicleTypeInfo = (t: VehicleType | null | undefined) => VEHICLE_TYPES.find((v) => v.id === t) ?? VEHICLE_TYPES[0];
+
+/** Minimum number of vehicle photos needed before cover can be activated. */
+export const MIN_VEHICLE_PHOTOS = 4;
+export const MAX_VEHICLE_PHOTOS = 8;
+
+/** Loose VIN check: 11–17 letters/digits (pre-1981 and some trailers/caravans are shorter than 17). */
+export const normaliseVin = (v: string) => v.replace(/[\s-]/g, '').toUpperCase();
+export const isValidVin = (v: string) => /^[A-HJ-NPR-Z0-9]{11,17}$/.test(normaliseVin(v));
 
 export type InsuredAsset = {
   id: string;
@@ -16,6 +34,9 @@ export type InsuredAsset = {
   year: number | null;
   registration: string | null;
   odometer_km: number | null;
+  vehicle_type?: VehicleType | null;
+  vin?: string | null;
+  photos?: string[];
   created_at: string;
 };
 
@@ -117,7 +138,7 @@ export function riskScore(asset: InsuredAsset, maintenance: MaintenanceItem[], c
 
   score = Math.max(0, Math.min(100, Math.round(score)));
   const label = score >= 80 ? 'Excellent' : score >= 65 ? 'Good' : score >= 45 ? 'Fair' : 'High risk';
-  const color = score >= 80 ? '#1F8A4C' : score >= 65 ? '#2E9E5B' : score >= 45 ? '#D9A200' : '#D63E37';
+  const color = score >= 80 ? '#27AE60' : score >= 65 ? '#27AE60' : score >= 45 ? '#D9A200' : '#E53E3E';
   const discountPct = score >= 80 ? 15 : score >= 65 ? 8 : 0;
   return { score, label, color, discountPct, factors };
 }
@@ -142,6 +163,27 @@ export function vehicleReminders(asset: InsuredAsset, maintenance: MaintenanceIt
 
 export function assetTitle(a: InsuredAsset) {
   return a.kind === 'vehicle' ? `${a.name}${a.year ? ` ${a.year}` : ''}` : a.name;
+}
+
+// ── Vehicle photos (private bucket, "<consumer_id>/<uuid>.jpg") ─────────────────
+const PHOTO_BUCKET = 'asset-photos';
+
+export async function uploadAssetPhoto(consumerId: string, file: File): Promise<string> {
+  const blob = await compressImage(file);
+  const path = `${consumerId}/${crypto.randomUUID()}.jpg`;
+  const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: 'image/jpeg' });
+  if (error) throw new Error(error.message);
+  return path;
+}
+
+export async function deleteAssetPhotos(paths: string[]) {
+  if (paths.length) await supabase.storage.from(PHOTO_BUCKET).remove(paths);
+}
+
+export async function getAssetPhotoUrls(paths: string[]): Promise<string[]> {
+  if (!paths.length) return [];
+  const { data } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(paths, 60 * 60);
+  return (data || []).map((d) => d.signedUrl).filter(Boolean) as string[];
 }
 
 // ── Data access ───────────────────────────────────────────────────────────────
@@ -179,7 +221,7 @@ const ago = (d: number) => new Date(Date.now() - d * DAY).toISOString();
 
 export const DEMO_ASSETS: InsuredAsset[] = [
   { id: 'demo-asset-home', consumer_id: 'demo', kind: 'property', name: 'Home', address: '45 Bellview Way, Randburg', year: null, registration: null, odometer_km: null, created_at: ago(400) },
-  { id: 'demo-asset-car', consumer_id: 'demo', kind: 'vehicle', name: 'Toyota Fortuner', address: '45 Bellview Way, Randburg', year: 2020, registration: 'ABC123EC', odometer_km: 56300, created_at: ago(400) },
+  { id: 'demo-asset-car', consumer_id: 'demo', kind: 'vehicle', name: 'Toyota Fortuner', address: '45 Bellview Way, Randburg', year: 2020, registration: 'ABC123EC', odometer_km: 56300, vehicle_type: 'car', vin: 'AHTKB3FS402512345', photos: [], created_at: ago(400) },
 ];
 
 export const DEMO_LOGS: ServiceLog[] = [

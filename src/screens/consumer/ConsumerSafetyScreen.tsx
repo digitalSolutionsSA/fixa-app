@@ -89,7 +89,7 @@ export const ConsumerSafetyScreen: React.FC = () => {
             </div>
           ))}
 
-          <div className="card" style={{ background: 'var(--teal-light)', border: '1px solid rgba(0,168,150,0.2)' }}>
+          <div className="card" style={{ background: 'var(--teal-light)', border: '1px solid rgba(27,138,143,0.2)' }}>
             <div style={{ fontFamily: 'var(--font-head)', fontWeight: 700, fontSize: 14, color: 'var(--teal)', marginBottom: 6 }}>
               Set your trusted contact
             </div>

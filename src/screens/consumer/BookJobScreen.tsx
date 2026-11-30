@@ -243,7 +243,7 @@ export const BookJobScreen: React.FC = () => {
           </div>
 
           {/* Price note */}
-          <div className="card d4 animate-in" style={{ background: 'var(--teal-light)', border: '1px solid rgba(0,168,150,0.2)' }}>
+          <div className="card d4 animate-in" style={{ background: 'var(--teal-light)', border: '1px solid rgba(27,138,143,0.2)' }}>
             <div style={{ fontFamily: 'var(--font-head)', fontWeight: 700, fontSize: 13, color: 'var(--teal)', marginBottom: 4 }}>
               In-App Payment Only
             </div>
@@ -253,7 +253,7 @@ export const BookJobScreen: React.FC = () => {
           </div>
 
           {error && (
-            <div style={{ background: '#FFF0F0', border: '1px solid #FCA5A5', borderRadius: 'var(--radius-sm)', padding: '12px 14px', fontSize: 13, color: '#B91C1C' }}>
+            <div style={{ background: 'var(--red-light)', border: '1px solid rgba(229,62,62,0.35)', borderRadius: 'var(--radius-sm)', padding: '12px 14px', fontSize: 13, color: 'var(--red-dark)' }}>
               {error}
             </div>
           )}

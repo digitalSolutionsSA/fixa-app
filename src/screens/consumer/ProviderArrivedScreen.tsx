@@ -83,8 +83,8 @@ export const ProviderArrivedScreen: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ background: '#FFF8E1', border: '1px solid #F5B800', borderRadius: 'var(--radius-sm)', padding: '12px 14px' }}>
-            <p style={{ fontSize: 12, color: '#7A6000', lineHeight: 1.6 }}>
+          <div style={{ background: 'var(--yellow-light)', border: '1px solid #F5B800', borderRadius: 'var(--radius-sm)', padding: '12px 14px' }}>
+            <p style={{ fontSize: 12, color: 'var(--yellow-text)', lineHeight: 1.6 }}>
               ⚠️ FIXA verifications are automated screenings and do not constitute professional certification or guarantees. Providers are independent contractors.
             </p>
           </div>
